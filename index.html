@@ -797,12 +797,13 @@ window.__bootA=function(){(function(){
   function szNow(){return Math.max(1,Math.floor((new Date().getFullYear()*12+new Date().getMonth()-SZ0)/2)+1+szOff)}
   function szStart(n){var m=SZ0+(n-1)*2;return new Date(Math.floor(m/12),m%12,1)}
   function fmtD(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
-  var curSz=szNow(),RKEY='bf_rk_'+((window.__ACC&&__ACC.sk)||''),RK_ON=true;
-  function rkSave(){if(!RK_ON||szOff)return;try{localStorage.setItem(RKEY,JSON.stringify({s:curSz,br:brPts,cs:csStars,m:medalsBy}))}catch(e){}}
+  var curSz=szNow(),RKEY='bf_rk_'+((window.__ACC&&__ACC.sk)||''),RK_ON=true,RK_VER='r2';
+  function rkSave(){if(!RK_ON||szOff)return;try{localStorage.setItem(RKEY,JSON.stringify({s:curSz,br:brPts,cs:csStars,m:medalsBy,v:RK_VER}))}catch(e){}}
   function rkMedal(mi_){var cs=mi_===1,r=RANKS[rankIdx(cs?csStars:brPts,cs)];
     if(r.t>=5&&medalsBy[mi_].indexOf(curSz)<0){medalsBy[mi_].push(curSz);try{say('🏅 Medalha do Mestre · Temporada '+curSz+' ('+MKEYS[mi_]+')')}catch(e){}}}
   function rkCheckSeason(){var n=szNow();if(n>curSz){curSz=n;brPts=1000;csStars=10;rkSave();try{render()}catch(e){}try{say('🔄 Nova temporada '+n+'! Suas patentes voltaram para Bronze')}catch(e){}}}
   (function(){try{var o=JSON.parse(localStorage.getItem(RKEY)||'null');if(o&&RK_ON){
+    if(o.v!==RK_VER){brPts=1000;csStars=10;medalsBy=[[],[]];rkSave();setTimeout(function(){try{say('🔄 As patentes foram resetadas para todos! Todo mundo voltou para Bronze')}catch(e){}},2500);return}
     brPts=+o.br||1000;csStars=+o.cs||10;if(o.m&&o.m[0]&&o.m[1])medalsBy=o.m;
     if(+o.s<curSz){brPts=1000;csStars=10;rkSave();setTimeout(function(){try{say('🔄 Nova temporada '+curSz+'! Suas patentes voltaram para Bronze')}catch(e){}},2500)}}}catch(e){}})();
   setInterval(rkCheckSeason,60000);
@@ -866,7 +867,7 @@ window.__bootA=function(){(function(){
       var o=rankOf(i),nx=o.next?'próxima: '+o.next.n+' em '+minTxt(o.next,o.cs):'patente máxima';
       h+='<div data-mode="'+i+'" style="display:flex;align-items:center;gap:10px;background:#26395f;border:2px solid '+(i===mi?'var(--yellow)':'#3b527f')+';border-radius:8px;padding:8px;cursor:pointer;text-align:left">'+rkBadge(i,true)
       +'<div style="flex:1;font-size:12px;line-height:1.35"><b style="font-size:13px">'+k+'</b><br>'+o.r.n+' · '+valTxt(o.v,o.cs)+'<br><small style="opacity:.75">'+nx+'</small></div>'
-      +'<button class="mbtn" data-pt="'+i+'">'+(o.cs?'+1★':'+100')+' (teste)</button></div>';
+      +'</div>';
       if(i===0){h+='<div style="display:flex;gap:6px">';SZN.forEach(function(n,k){h+='<button class="mbtn" data-size="'+k+'" style="flex:1;'+(mi===0&&k===si?'background:var(--yellow);color:#2b1a00':'')+'">'+n.toUpperCase()+'</button>'});h+='</div>'}
       else h+='<div style="font-size:11px;opacity:.8">CS RANQUEADO é 4x4 (Contra Squad) · escolha SOLO ou SQUAD ao lado do DECOLAR</div>';
     });
@@ -875,7 +876,6 @@ window.__bootA=function(){(function(){
   }
   modeEl.addEventListener('click',function(){drawModes();ask.style.display='flex'});
   ask.addEventListener('click',function(e){
-    var p=e.target.closest('[data-pt]');if(p){addRank(+p.getAttribute('data-pt'));drawModes();render();return}
     var z=e.target.closest('[data-size]');if(z){mi=0;si=+z.getAttribute('data-size');ask.style.display='none';applyMode();return}
     var r=e.target.closest('[data-mode]');if(r){mi=+r.getAttribute('data-mode');ask.style.display='none';applyMode()}
   });
@@ -1676,7 +1676,8 @@ window.__bootA=function(){(function(){
     {h:'0d0a02c188626baadb3c6d5d4770418538fb792a93cf4260dc66b016b15001e0',skin:'ang_pants'},
     {h:'74750e89e64a64079d15b8ca49a2328bb71870ca79b307f0a49654404d575f15',skin:'pc_dourado'},
     {h:'abbc067c3b6443e4ca82989077a1de178c41404f8d27d05f8802e7e6d60c182c',skin:'pc_dourado'},
-    {h:'4717b74c86500e3dbf61d406c1800df696c8d697a244387295e7f899fa05ad97',skin:'santa'}
+    {h:'4717b74c86500e3dbf61d406c1800df696c8d697a244387295e7f899fa05ad97',skin:'santa'},
+    {h:'94fd4de8ec3a7d611108b395f2bc8b7ebd13d632ecf7e99df8cab2af3be3bdef',skin:'pc_dourado'}
   ];
   function sha256(s){
     s=unescape(encodeURIComponent(s));
@@ -1729,11 +1730,31 @@ window.__bootA=function(){(function(){
     if(!c){codSay('Digite o código');return}
     var now=Date.now();if(now<codLock){codSay('⏳ Muitas tentativas. Espere '+Math.ceil((codLock-now)/1000)+'s');return}
     var hh=codHash(c),e=null;CODES.forEach(function(x){if(x.h===hh)e=x});
-    if(!e||(e.id&&String(e.id)!==String(myId))){if(++codBad>=5){codBad=0;codLock=now+30000}codSay('❌ Codiguinho errado!');return}
+    function bad(){if(++codBad>=5){codBad=0;codLock=Date.now()+30000}codSay('❌ Codiguinho errado!')}
+    if(e)return codGo(e,hh,bad);
+    if(!VDB_URL)return bad();
+    // código não está no arquivo: procura na lista online (/codlista), assim dá para criar códigos novos sem trocar o index.html
+    codBusy=true;codBtn(false);
+    fetch(VDB_URL+'/codlista/'+hh+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
+      codBusy=false;codBtn(true);
+      if(x&&typeof x==='object'&&typeof x.skin==='string')codGo({h:hh,skin:x.skin,mode:x.mode},hh,bad);else bad();
+    }).catch(function(){codBusy=false;codBtn(true);codSay('📡 Sem conexão com o servidor. Tente de novo')});
+    return;
+    function codGo(e,hh,bad){
+    if(e.id&&String(e.id)!==String(myId))return bad();
     codBad=0;
     if(codUsed().indexOf(hh)>=0){codSay('⚠️ Esse código já foi resgatado!');return}
     if(!SKINS[e.skin]){codSay('Skin indisponível no momento');return}
     if(!VDB_URL){codGrant(e,hh);return} // sem banco: só trava neste aparelho
+    if(e.mode==='inf'){ // INFINITO: vários jogadores podem resgatar, cada um só 1 vez
+      codBusy=true;codBtn(false);
+      var ub=VDB_URL+'/codigos/'+hh.slice(0,32)+'/ids/'+encodeURIComponent(String(myId))+'.json';
+      fetch(ub).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(v){
+        if(v){codMark(hh);codSay('⚠️ Você já resgatou esse código!');return}
+        return fetch(ub,{method:'PUT',body:JSON.stringify({t:Date.now()})}).then(function(r){if(!r.ok)throw 0;codGrant(e,hh)});
+      }).catch(function(){codSay('📡 Sem conexão com o servidor. Tente de novo')}).then(function(){codBusy=false;codBtn(true)});
+      return;
+    }
     // Com banco: todo mundo "entra na fila" do código e quem tiver a MENOR chave (a 1ª a chegar no servidor) é o único que leva.
     codBusy=true;codBtn(false);
     var base=VDB_URL+'/codigos/'+hh.slice(0,32)+'/claims';
@@ -1747,6 +1768,7 @@ window.__bootA=function(){(function(){
         })})
       .catch(function(){codSay('📡 Sem conexão com o servidor. Tente de novo')})
       .then(function(){codBusy=false;codBtn(true)});
+    }
   }
   codEl.addEventListener('click',function(e){var t=e.target.closest('#cdx,#cdok');if(!t)return;if(t.id==='cdx'){closePanel();return}codRedeem()});
   codEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();codRedeem()}});
