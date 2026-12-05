@@ -912,6 +912,33 @@ window.__bootA=function(){(function(){
     }).catch(function(){})}catch(e){}
   }
   setInterval(function(){if(!document.hidden)(window.__friends||[]).forEach(function(f){sealPull(String(f.id))})},15000);
+  // perfil guardado no banco: aparece mesmo com o jogador offline (basta ele ter aberto esta versão uma vez)
+  var pfSent='',pfWarned=false;
+  function pfPush(){
+    if(!VDB_URL||!myId)return;
+    try{
+      var o=window.__myPf();delete o.vc;o.n=String(myName).slice(0,14);o.e=window.FFG&&FFG.myEq?FFG.myEq().slice(0,80):[];
+      var j=JSON.stringify(o);if(j===pfSent)return;pfSent=j;
+      fetch(VDB_URL+'/perfil/'+encodeURIComponent(myId)+'.json',{method:'PUT',body:j}).then(function(r){
+        if(r.ok)return;pfSent='';
+        if((r.status===401||r.status===403)&&myId===OWNER_ID&&!pfWarned){pfWarned=true;say('⚠ (só o dono vê) O banco recusou salvar o perfil: falta a regra "perfil" no Firebase',5000)}
+      }).catch(function(){pfSent=''});
+    }catch(e){}
+  }
+  setTimeout(pfPush,4000);setInterval(pfPush,5000);
+  function pfPull(f){
+    if(!VDB_URL||!f)return;
+    function live(){return !!(f.pf&&window.ACC&&ACC.isOn&&ACC.isOn(f.id))} // conectado direto: esses dados são os mais novos
+    if(live())return;
+    try{fetch(VDB_URL+'/perfil/'+encodeURIComponent(f.id)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){
+      if(!o||typeof o!=='object'||live()||!window.__cleanPf)return;
+      f.pf=window.__cleanPf(String(f.id),o);
+      if(Array.isArray(o.e))f.e=o.e.slice(0,80).filter(function(x){return typeof x==='string'&&x.length<60});
+      if(o.n&&f.n===String(f.id))f.n=String(o.n).slice(0,14);
+      pfLive();
+    }).catch(function(){})}catch(e){}
+  }
+  setInterval(function(){if(pfWho&&perfilEl.style.display==='block'&&!document.hidden)pfPull(pfWho)},3000);
   function pfData(){
     if(!pfWho)return[myName,kOf(myId),(eqOf('banner')||BANNER_FF).id,lv,likes,passOwned,brPts,csStars];
     return[pfWho.n,kOf(pfWho.id),bannerOf(pfWho).id,!!pfWho.on,pfWho.pf||null,mates.indexOf(pfWho)>-1];
@@ -926,7 +953,7 @@ window.__bootA=function(){(function(){
   setInterval(function(){if(pfWho&&perfilEl.style.display==='block'&&!document.hidden)sealPull(String(pfWho.id))},3000);
   function openPlayer(f){
     if(!f)return;
-    ask.style.display='none';pfRen=false;pfWho=f;pfTab=mi;sealPull(String(f.id));openPanel(perfilEl);drawPerfil();
+    ask.style.display='none';pfRen=false;pfWho=f;pfTab=mi;sealPull(String(f.id));pfPull(f);openPanel(perfilEl);drawPerfil();
   }
   function drawOther(){
     var f=pfWho,d=f.pf,k=kOf(f.id),nome=f.n===String(f.id)?'Aguardando…':f.n;
@@ -944,7 +971,7 @@ window.__bootA=function(){(function(){
         h+='</div><div class="pfm"><div class="pfs"><div>TEMPORADA<br><span style="font-size:22px;color:#ffc21a">'+curSz+'</span></div><div style="text-align:center">'+rkBadge(pfTab,64)+'<div style="font-size:11px;margin-top:2px">'+o.r.n+'</div><div style="font-size:12px;color:#ffc21a">'+valTxt(o.v,o.cs)+'</div></div></div>';
         h+='<div class="pfs"><div>MEDALHA<br>DO MESTRE</div><div class="medal '+(md.length?'g':'z')+'">'+md.length+'</div></div></div>';
       }finally{brPts=b0;csStars=c0}
-    }else h+='<div style="font-size:12px;opacity:.8;text-align:center;padding:14px">'+(f.on?'⚠ Este jogador está com o jogo desatualizado. Peça para ele abrir a versão nova.':'Nível e patentes aparecem quando este jogador ficar online.')+'</div>';
+    }else h+='<div style="font-size:12px;opacity:.8;text-align:center;padding:14px">'+(f.on?'⚠ Este jogador está com o jogo desatualizado. Peça para ele abrir a versão nova.':'Nível e patentes aparecem depois que este jogador abrir a versão nova pelo menos uma vez.')+'</div>';
     if(mates.indexOf(f)>-1)h+='<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="mbtn" id="pfrm">✖ Remover da equipe</button></div>';
     perfilEl.innerHTML=h+'</div></div>';
   }
@@ -3401,6 +3428,7 @@ function whenPeer(cb){if(pl)cb(pl===1);else plq.push(cb)}
 
 // ---------- amigos ----------
 function saveFr(){jset('bf_fr_'+acc.id,Object.keys(fmap).map(function(k){var f=fmap[k];return{id:k,n:f.n,e:f.e,pf:f.pf}}))}
+window.__cleanPf=function(id,p){return cleanPf(id,p)};
 function myPf(){try{return window.__myPf?__myPf():null}catch(e){return null}}
 function cleanPf(id,p){
   if(!p||typeof p!=='object')return null;
