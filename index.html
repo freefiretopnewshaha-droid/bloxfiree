@@ -944,7 +944,7 @@ window.__bootA=function(){(function(){
         h+='</div><div class="pfm"><div class="pfs"><div>TEMPORADA<br><span style="font-size:22px;color:#ffc21a">'+curSz+'</span></div><div style="text-align:center">'+rkBadge(pfTab,64)+'<div style="font-size:11px;margin-top:2px">'+o.r.n+'</div><div style="font-size:12px;color:#ffc21a">'+valTxt(o.v,o.cs)+'</div></div></div>';
         h+='<div class="pfs"><div>MEDALHA<br>DO MESTRE</div><div class="medal '+(md.length?'g':'z')+'">'+md.length+'</div></div></div>';
       }finally{brPts=b0;csStars=c0}
-    }else h+='<div style="font-size:12px;opacity:.8;text-align:center;padding:14px">Nível e patentes aparecem quando este jogador ficar online.</div>';
+    }else h+='<div style="font-size:12px;opacity:.8;text-align:center;padding:14px">'+(f.on?'⚠ Este jogador está com o jogo desatualizado. Peça para ele abrir a versão nova.':'Nível e patentes aparecem quando este jogador ficar online.')+'</div>';
     if(mates.indexOf(f)>-1)h+='<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="mbtn" id="pfrm">✖ Remover da equipe</button></div>';
     perfilEl.innerHTML=h+'</div></div>';
   }
