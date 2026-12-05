@@ -1079,7 +1079,9 @@ window.__bootA=function(){(function(){
     try{applyV()}catch(e){}try{render()}catch(e){}try{window.__team&&__team.re&&__team.re()}catch(e){}if(k)try{say('✅ Selo '+VKN[k]+' recebido!')}catch(e){}}).catch(function(){})}catch(e){}}
   setTimeout(vdbPull,1500);setInterval(vdbPull,15000);
   // ===== CORREIO AUTOMÁTICO (mesmo banco): presentes/diamantes/skins/mensagens chegam sozinhos =====
-  function vdbMailPush(id,x){if(!VDB_URL)return false;try{var o={txt:String(x.txt||'Presente do ADM').slice(0,80),from:String(x.from||'ADM').slice(0,20),t:Date.now()};if(x.dia>0)o.dia=Math.min(1e6,x.dia|0);if(x.skin)o.skin=String(x.skin);fetch(VDB_URL+'/correio/'+encodeURIComponent(id)+'.json',{method:'POST',body:JSON.stringify(o)}).catch(function(){});return true}catch(e){return false}}
+  function vdbMailPush(id,x,cb){if(!VDB_URL)return false;try{var o={txt:String(x.txt||'Presente do ADM').slice(0,80),from:String(x.from||'ADM').slice(0,20),t:Date.now()};if(x.dia>0)o.dia=Math.min(1e6,x.dia|0);if(x.skin)o.skin=String(x.skin);fetch(VDB_URL+'/correio/'+encodeURIComponent(id)+'.json',{method:'POST',body:JSON.stringify(o)}).then(function(r){if(cb)cb(r.ok,r.status)},function(){if(cb)cb(false,0)});return true}catch(e){return false}}
+  // texto com o resultado REAL do envio ao banco
+  function sendResult(id,ok,st){return ok?'✅ Guardado no correio do ID '+id+'. Chega quando ele abrir o jogo':'❌ NÃO foi enviado: '+(st===401||st===403?'o banco recusou (regras do Firebase)':st?'erro '+st+' no banco':'sem conexão com o banco')}
   function vdbMailPull(){if(!VDB_URL||!myId)return;try{fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'.json').then(function(r){return r.json()}).then(function(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object')return;var ok=false;try{if(g.skin&&!SKINS[g.skin]){return}var m={id:mailSeq++,from:g.from||'ADM',txt:g.txt||'Presente!',skin:g.skin||null,collected:false,read:false};if(g.dia>0)m.dia=g.dia|0;mails.unshift(m);mailBadge();ok=true}catch(e){}if(ok){fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'/'+k+'.json',{method:'DELETE'}).catch(function(){});try{say('🎁 Você recebeu uma mensagem! Veja no Correio')}catch(e){}}})}).catch(function(){})}catch(e){}}
   setTimeout(vdbMailPull,2500);setInterval(vdbMailPull,15000);
   function vRedeem(txt){txt=String(txt||'').trim().toUpperCase();for(var i=0;i<VKS.length;i++){if(vCode(myId,VKS[i])===txt){vcKind=VKS[i];try{localStorage.setItem(vcKey,vcKind)}catch(e){}return VKS[i]}}return null}
@@ -1722,7 +1724,7 @@ window.__bootA=function(){(function(){
     if(id===myId){
       var m={id:Date.now(),from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null,collected:false,read:false};
       mails.unshift(m);mailSel=m.id;mailView='list';say('Enviado! Chegou na sua caixa');mailBadge();drawMail();
-    }else{if(VDB_URL){vdbMailPush(id,{from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null});say('📨 Enviado para o ID '+id+'! Chega quando ele abrir o jogo')}else say('ID '+id+': ainda não recebe, falta colocar o link do banco (VDB_URL)')}
+    }else{if(VDB_URL){say('Enviando…');vdbMailPush(id,{from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null},function(ok,st){say(sendResult(id,ok,st),4000)})}else say('ID '+id+': ainda não recebe, falta colocar o link do banco (VDB_URL)')}
   }
   mailEl.addEventListener('click',function(e){
     var t=e.target.closest('#mx,#mws,#mcol,#msend,[data-m]');if(!t)return;
@@ -1864,7 +1866,7 @@ window.__bootA=function(){(function(){
   function applyV(){var k=kOf(myId),b=document.querySelector('.ffsq svg.vbadge'),im=document.getElementById('vsqimg');if(b)b.style.visibility=(k==='v')?'':'hidden';if(im){if(k&&k!=='v'){im.className='vbadge vk vk-'+k;im.style.display=''}else im.style.display='none'}}
   applyV();
   window.__applyV=applyV;function known(id){return id===myId||friends.some(function(f){return f.id===id})}
-  function deliver(id,x){if(id!==myId){if(VDB_URL)return vdbMailPush(id,x);return !!(window.__gift&&window.__gift(id,x))}
+  function deliver(id,x){if(id!==myId){if(VDB_URL)return vdbMailPush(id,x,function(ok,st){admMsg=sendResult(id,ok,st);if(admEl.style.display==='block')drawAdm()});return !!(window.__gift&&window.__gift(id,x))}
     if(id!==myId)return false;
     var m={id:mailSeq++,from:'ADM',txt:'Presente do ADM',skin:null,collected:false,read:false};
     for(var k in x)m[k]=x[k];
