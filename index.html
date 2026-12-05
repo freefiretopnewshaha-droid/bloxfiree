@@ -1109,7 +1109,7 @@ window.__bootA=function(){(function(){
   function vdbMailPush(id,x,cb){if(!VDB_URL)return false;try{var o={txt:String(x.txt||'Presente do ADM').slice(0,80),from:String(x.from||'ADM').slice(0,20),t:Date.now()};if(x.dia>0)o.dia=Math.min(1e6,x.dia|0);if(x.skin)o.skin=String(x.skin);fetch(VDB_URL+'/correio/'+encodeURIComponent(id)+'.json',{method:'POST',body:JSON.stringify(o)}).then(function(r){if(cb)cb(r.ok,r.status)},function(){if(cb)cb(false,0)});return true}catch(e){return false}}
   // texto com o resultado REAL do envio ao banco
   function sendResult(id,ok,st){return ok?'✅ Guardado no correio do ID '+id+'. Chega quando ele abrir o jogo':'❌ NÃO foi enviado: '+(st===401||st===403?'o banco recusou (regras do Firebase)':st?'erro '+st+' no banco':'sem conexão com o banco')}
-  function vdbMailPull(){if(!VDB_URL||!myId)return;try{fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'.json').then(function(r){return r.json()}).then(function(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object')return;var ok=false;try{if(g.skin&&!SKINS[g.skin]){return}var m={id:mailSeq++,from:g.from||'ADM',txt:g.txt||'Presente!',skin:g.skin||null,collected:false,read:false};if(g.dia>0)m.dia=g.dia|0;mails.unshift(m);mailBadge();ok=true}catch(e){}if(ok){fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'/'+k+'.json',{method:'DELETE'}).catch(function(){});try{say('🎁 Você recebeu uma mensagem! Veja no Correio')}catch(e){}}})}).catch(function(){})}catch(e){}}
+  function vdbMailPull(){if(!VDB_URL||!myId)return;try{fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object')return;var ok=false;try{if(g.skin&&!SKINS[g.skin]){return}if(mails.some(function(x){return x.k===k})){ok=true}else{var m={k:k,id:mailSeq++,from:g.from||'ADM',txt:g.txt||'Presente!',skin:g.skin||null,collected:false,read:false};if(g.dia>0)m.dia=g.dia|0;mails.unshift(m);mailBadge();ok=true;try{say('🎁 Você recebeu uma mensagem! Veja no Correio')}catch(e){}}}catch(e){}if(ok&&(!window.__saveNow||window.__saveNow())){fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'/'+k+'.json',{method:'DELETE'}).catch(function(){})}})}).catch(function(){})}catch(e){}}
   setTimeout(vdbMailPull,2500);setInterval(vdbMailPull,15000);
   function vRedeem(txt){txt=String(txt||'').trim().toUpperCase();for(var i=0;i<VKS.length;i++){if(vCode(myId,VKS[i])===txt){vcKind=VKS[i];try{localStorage.setItem(vcKey,vcKind)}catch(e){}return VKS[i]}}return null}
   var SKINS={};
@@ -1739,7 +1739,7 @@ window.__bootA=function(){(function(){
   }
   function collect(){
     var m=mails.filter(function(x){return x.id===mailSel})[0];if(!m||!(m.skin||m.dia)||m.collected)return;if(m.dia){setDia(diamonds+m.dia);m.collected=true;say('💎 +'+m.dia+' diamantes');mailBadge();drawMail();return}
-    var sk=SKINS[m.skin];if(sk.vOnly&&!isV(myId)){say('🔒 Banner exclusivo para Verificados');return}
+    var sk=SKINS[m.skin];if(sk.vOnly&&!window.__vRaw()){say('🔒 Banner exclusivo para Verificados');return}
     var had=sk.items.every(function(it){return items.some(function(o){return o.id===it.id})});
     if(!had)sk.items.forEach(function(it){if(!items.some(function(o){return o.id===it.id})){items.push(it);regDeco(it)}});
     m.collected=true;say(had?'Você já tinha essa skin':'🎁 '+sk.n+' coletada! Veja no Cofre ou em Armas');
@@ -1914,11 +1914,23 @@ window.__bootA=function(){(function(){
     +'<div style="'+row+'"><input id="adn" placeholder="Diamantes" inputmode="numeric" style="width:90px"><button class="mbtn" id="adia">💎 Enviar diamantes</button></div>'
     +'<input id="atx" placeholder="Mensagem" maxlength="80">'
     +'<div style="'+row+'"><select id="asel" style="flex:1;min-width:0;padding:6px;border-radius:6px">'+skinOpts()+'</select><button class="mbtn" id="agf">🎁 Enviar skin</button></div>'
+    +'<div style="'+row+'"><button class="mbtn" id="abox">📬 Ver correio deste ID</button></div>'
     +'<div style="'+row+'"><input id="alv" placeholder="LV" inputmode="numeric" style="width:70px" value="'+lv+'"><button class="mbtn" id="alvb">Definir meu LV</button></div>'
     +'<div style="font-size:12px;min-height:16px;color:#ffd24a">'+esc(admMsg)+'</div></div></div>';
   }
+  function admGet(path,id){return fetch(VDB_URL+'/'+path+'/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  // mostra se o presente ainda está esperando no banco ou se o jogo do amigo já pegou
+  function admLook(id){
+    Promise.all([admGet('correio',id),admGet('perfil',id).catch(function(){return undefined})]).then(function(r){
+      var box=r[0]&&typeof r[0]==='object'?Object.keys(r[0]).map(function(k){return r[0][k]}):[],pf=r[1];
+      var h=box.length?'📬 '+box.length+' ainda esperando o ID '+id+' abrir o jogo atualizado: '+box.slice(0,6).map(function(g){return g.skin?(SKINS[g.skin]?SKINS[g.skin].n:g.skin):g.dia?g.dia+' diamantes':'mensagem'}).join(', ')+(box.length>6?'…':''):'📭 Nada esperando: o que foi enviado já foi pego pelo jogo do ID '+id+' (ou nada foi enviado)';
+      if(pf===null)h+=' ⚠ Este ID nunca salvou perfil: confira o número, ou o jogo dele está desatualizado.';
+      else if(pf&&pf.n)h+=' (ID de '+pf.n+')';
+      admMsg=h;drawAdm();
+    }).catch(function(){admMsg='❌ Não consegui consultar o banco';drawAdm()});
+  }
   admEl.addEventListener('click',function(e){
-    var t=e.target.closest('[data-id],#ax,#av_v,#av_a,#av_f,#av_p,#av0,#adia,#agf,#alvb');if(!t)return;
+    var t=e.target.closest('[data-id],#ax,#av_v,#av_a,#av_f,#av_p,#av0,#adia,#agf,#abox,#alvb');if(!t)return;
     if(t.id==='ax'){closePanel();return}
     var idEl=document.getElementById('aid'),tx=document.getElementById('atx').value.trim();
     admId=idEl.value.trim();var se=document.getElementById('asel');if(se)admSkin=se.value;
@@ -1933,8 +1945,17 @@ window.__bootA=function(){(function(){
       if(!(q>0))admMsg='Digite a quantidade de diamantes';
       else admMsg=deliver(id,{dia:q,txt:tx||'Diamantes do ADM'})?q+(id===myId?' diamantes enviados para o seu Correio':' diamantes enviados ao ID '+id+' (chegam quando ele estiver online)'):'Só chega no seu Correio (ID '+myId+'). Para outros jogadores falta o servidor.';
     }
+    else if(t.id==='abox'){admMsg='Consultando…';admLook(id)}
     else if(t.id==='agf'){
       var ks=admSkin||Object.keys(SKINS)[0];
+      if(SKINS[ks].vOnly&&!isV(id)&&VDB_URL){
+        admMsg='Conferindo o selo no banco…';drawAdm();
+        admGet('selo',id).then(function(k){
+          if(VKS.indexOf(k)<0){admMsg='🔒 Exclusivo para Verificados: dê o V ao ID antes';drawAdm()}
+          else deliver(id,{skin:ks,txt:tx||'Presente do ADM'});
+        }).catch(function(){admMsg='❌ Sem conexão com o banco';drawAdm()});
+        return;
+      }
       admMsg=(SKINS[ks].vOnly&&!isV(id))?'🔒 Exclusivo para Verificados: dê o V ao ID antes':deliver(id,{skin:ks,txt:tx||'Presente do ADM'})?(id===myId?'Skin enviada para o seu Correio':'Skin enviada ao ID '+id+' (chega quando ele estiver online)'):'Só chega no seu Correio (ID '+myId+'). Para outros jogadores falta o servidor.';
     }
     drawAdm();
@@ -2085,6 +2106,7 @@ window.__bootA=function(){(function(){
         try{localStorage.setItem(KEY,t);last=t}catch(e){if(!warned){warned=true;say('⚠ Não consegui salvar seu progresso neste aparelho')}}
       }
       save();setInterval(save,1000);
+      window.__saveNow=function(){if(spinning)return false;try{var t=snapshot();localStorage.setItem(KEY,t);last=t;return true}catch(e){return false}};
       document.addEventListener('click',function(){setTimeout(save,0)});
       document.addEventListener('visibilitychange',save);
       window.addEventListener('pagehide',save);
