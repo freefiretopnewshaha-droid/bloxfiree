@@ -554,7 +554,46 @@ window.__bootA=function(){(function(){
     box(.3,.08,.05,0xc2415f,0,2.5,.49,femG);box(.2,.04,.05,0x111111,-.2,2.885,.49,femG);box(.2,.04,.05,0x111111,.2,2.885,.49,femG)})();
   femG.visible=false;hero.add(femG);
   function lookOf(){var g='m',c=SK0,k;for(k in eq){if(!eq[k])continue;if(k==='lk_f')g='f';else if(/^lk_s_[0-9a-f]{6}$/.test(k))c=parseInt(k.slice(5),16)}return{g:g,s:c}}
-  function regDeco(it){if(!it.deco||it.wk||decoG[it.id])return;var g=new THREE.Group();it.deco(g);g.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===SK0)parts.skin.push(o)});g.userData.itemId=it.id;if(it.at)g.position.set(it.at[0],it.at[1],it.at[2]);g.visible=false;({gelo:armR,parede:scene}[it.c]||hero).add(g);decoG[it.id]=g}
+  // ===== SCRIPT RIG DE ROUPAS (vale para TODAS as skins, conjuntos e itens futuros) =====
+  // Cada peça do deco que fica na região de um braço ou perna é movida para um "seguidor" que copia
+  // a rotação desse braço/perna (lobby e partida). Assim a roupa balança junto em vez de ficar dura.
+  // Peças que cruzam o corpo (saia, capa, torso), efeitos animados (fx/cyc) e armas/prancha ficam como estavam.
+  var RIG_SKIP={gelo:1,parede:1,prancha:1,banner:1,emote:1},RIG_UM=THREE.Object3D.prototype.updateMatrix;
+  var RIG_PIV={armL:[-0.78,2.1,0],armR:[0.78,2.1,0],legL:[-0.28,1.0,0],legR:[0.28,1.0,0]};
+  function rigBlock(c){var b=false;c.traverse(function(o){var u=o.userData;if(u&&(u.fx!==undefined||u.cyc||u.bolt||u.narutoCape||u.narutoCapeSide||u.kyuubiTail!==undefined))b=true});return b}
+  function rigRelink(root,aL,aR,lL,lR){
+    var src={armL:aL,armR:aR,legL:lL,legR:lR};
+    root.traverse(function(o){
+      var f=o.userData&&o.userData.rigFollow,s=f&&src[f];if(!s)return;
+      o.updateMatrix=function(){this.quaternion.copy(s.quaternion);RIG_UM.call(this)};
+    });
+  }
+  window.__rigRelink=rigRelink;
+  function rigDeco(g,it){
+    try{
+      if(!it||RIG_SKIP[it.c]||it.at||it.wk)return;
+      g.updateMatrixWorld(true);
+      var grp={},bb=new THREE.Box3(),mv=[];
+      g.children.slice().forEach(function(c){
+        if(rigBlock(c))return;
+        bb.setFromObject(c);if(bb.isEmpty())return;
+        var n=null;
+        if(bb.max.y<=1.03&&bb.min.y>=-0.1){
+          if(bb.max.x<=0.04&&bb.min.x>=-0.62)n='legL';else if(bb.min.x>=-0.04&&bb.max.x<=0.62)n='legR';
+        }else if(bb.min.y>=0.8&&bb.max.y<=2.5){
+          if(bb.max.x<=-0.45&&bb.min.x>=-1.25)n='armL';else if(bb.min.x>=0.45&&bb.max.x<=1.25)n='armR';
+        }
+        if(n)mv.push([c,n]);
+      });
+      mv.forEach(function(m){
+        var n=m[1],p=RIG_PIV[n],c=m[0],a=grp[n];
+        if(!a){a=grp[n]=new THREE.Group();a.position.set(p[0],p[1],p[2]);a.userData.rigFollow=n;g.add(a)}
+        g.remove(c);c.position.x-=p[0];c.position.y-=p[1];c.position.z-=p[2];a.add(c);
+      });
+      rigRelink(g,armL,armR,legL,legR);
+    }catch(e){}
+  }
+  function regDeco(it){if(!it.deco||it.wk||decoG[it.id])return;var g=new THREE.Group();it.deco(g);rigDeco(g,it);g.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===SK0)parts.skin.push(o)});g.userData.itemId=it.id;if(it.at)g.position.set(it.at[0],it.at[1],it.at[2]);g.visible=false;({gelo:armR,parede:scene}[it.c]||hero).add(g);decoG[it.id]=g}
   function eqOf(c){var r=null;items.forEach(function(i){if(i.c===c&&eq[i.id])r=i});return r}
   window.__look=function(){var S=eq.pc_dourado?PC.sk:eq.urso_set?BEAR.sk:eq.gn_set?BLACK.sk:null,t=eqOf('top'),p=eqOf('pants'),hh=eqOf('hat');return S?{s:S.s,t:S.t,p:S.p,h:null}:{s:(eqOf('head')&&eqOf('head').col&&eqOf('head').col.s!=null?eqOf('head').col.s:lookOf().s),t:t?t.col.t:lookOf().s,p:p?p.col.p:lookOf().s,h:(hh&&!eqOf('head'))?hh.col.h:null}};
   function applyEq(){
@@ -1357,6 +1396,33 @@ window.__bootA=function(){(function(){
     if(k==='naruto_sage')sageHead(g);else if(k==='naruto_dourado')douHead(g);else if(k==='naruto_kyuubi')kyuHead(g)};
   animePants=function(g,v){_aP(g,v);if(v.k.indexOf('naruto')!==0)return;narutoPants(g,v);var k=v.k;if(k==='naruto_dourado')douPants(g);else if(k==='naruto_kyuubi')kyuPants(g);else if(k==='naruto_sage')sagePants(g)};
 /*NZ2END*/
+/*PARC3*/
+(function(){
+var U=function(k){return ANIME.filter(function(v){return v.k===k})[0]},E=[-1,1],
+ up=function(k){var v=U(k),it=SKINS['anime_'+k].items;it[0].col.t=v.t;it[1].col.p=v.p;it[2].col.s=v.f;delete animePics[k]};
+U('naruto').p=0xf47c20;
+var s=U('sasuke');s.t=s.p=s.a=s.pn=0x2a3470;s.b=0x1b1f3a;s.band=0x1f2a55;
+var ka=U('kakashi');ka.t=ka.p=ka.pn=0x1f2a4a;ka.a=0x6f8f50;
+var j=U('jiraiya');j.t=0x3f6b4c;j.p=0x3a5f45;j.band=0x2c2f3a;
+['naruto','sasuke','kakashi','jiraiya'].forEach(up);
+SKINS.anime_sakura.items.forEach(function(i){i.g='f'});SKINS.anime_sakura.n+=' (so feminina)';
+var _T=animeTop,_H=animeHead,_P=animePants,
+ BX=function(g){return function(w,h,d,c,x,y,z){return gb(g,w,h,d,c,x,y,z)}};
+animeTop=function(g,v){_T(g,v);var k=v.k,B=BX(g);
+ if(k==='naruto'){B(1.22,.2,.78,0xf4efe4,0,2.26,0);E.forEach(function(q){B(.46,.14,.5,0x1f2f55,q*.78,2.1,0)})}
+ if(k==='sasuke'){B(1.22,.5,.76,0x2a3470,0,2.4,0);B(.06,.3,.3,0xf4efe4,-1.0,1.85,0);B(.06,.15,.3,0xc2192b,-1.0,1.78,0);E.forEach(function(q){B(.44,.2,.46,0xf4efe4,q*.78,1.08,0)})}
+ if(k==='kakashi'){B(1.22,.26,.76,0x6f8f50,0,2.3,0);E.forEach(function(q){B(.26,.3,.04,0x56703f,q*.3,1.45,.37);B(.44,.3,.46,0x1b2336,q*.78,1.1,0)})}
+ if(k==='jiraiya')E.forEach(function(q){B(.44,.7,.46,0x7b808c,q*.78,1.32,0);B(.46,.06,.48,0x2b2f3a,q*.78,1.5,0);B(.46,.06,.48,0x2b2f3a,q*.78,1.15,0)});
+ if(k==='sakura')E.forEach(function(q){B(.46,.08,.48,0xf4efe4,q*.78,2.1,0)})};
+animeHead=function(g,v){_H(g,v);var k=v.k,h=v.h,B=BX(g);
+ if(k==='sasuke')E.forEach(function(q){B(.12,.62,.1,h,q*.4,2.62,.46)});
+ if(k==='sakura'){E.forEach(function(q){B(.12,.72,.7,h,q*.5,2.52,-.04)});B(1.0,.5,.12,h,0,2.46,-.5)}
+ if(k==='jiraiya'){[[-.62,3.15,-.1,.3,1.0,-.95],[.62,3.15,-.1,.3,1.0,.95],[-.3,3.5,-.3,.3,1.1,-.3],[.3,3.5,-.3,.3,1.1,.3],[0,3.6,-.4,.3,1.2,0]].forEach(function(c){cone(g,h,c)});B(.18,.04,.02,0x14161f,0,3.07,.56);B(.18,.04,.02,0x14161f,0,2.97,.56);B(.04,.16,.02,0x14161f,0,3.02,.56)}};
+animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
+ if(k==='sakura'){B(1.24,.18,.74,0xf3c1c4,0,1.0,0);E.forEach(function(q){B(.54,.2,.54,0x1b1b22,q*.28,.62,0);B(.56,.1,.7,0x1b1b22,q*.28,.05,.08)})}
+ if(k==='jiraiya')E.forEach(function(q){B(.56,.46,.56,0x7b808c,q*.28,.55,0);B(.58,.1,.72,0x8a5a2b,q*.28,.05,.08)})};
+})();
+
   ['naruto_capa','naruto_dourado','naruto_kyuubi','naruto_sage'].forEach(function(k){SKINS['anime_'+k].items.forEach(function(it){regDeco(it)})});
 
   // ===== EMOTES: Cofre, roda ao tocar no personagem, transformações =====
@@ -2088,7 +2154,7 @@ window.__bootA=function(){(function(){
         var ls=[];cl.traverse(function(o){if(o.isLight)ls.push(o)});ls.forEach(function(o){if(o.parent)o.parent.remove(o)});
         var board=res[iB]||null;if(board){board.parent.remove(board);board.visible=true;board.position.set(0,0,0)}
         if(res[iG]&&res[iG].parent)res[iG].parent.remove(res[iG]);
-        cl.position.set(0,0,0);cl.rotation.set(0,0,0);cl.scale.set(1,1,1);if(res[6])res[6].visible=false;
+        cl.position.set(0,0,0);cl.rotation.set(0,0,0);cl.scale.set(1,1,1);if(res[6])res[6].visible=false;if(window.__rigRelink)window.__rigRelink(cl,res[2],res[3],res[0],res[1]);
         return {root:cl,legL:res[0],legR:res[1],armL:res[2],armR:res[3],fx:{ice:res[4],zap:res[5],pc:res[6],pcOn:!!(eq&&eq.pc_dourado)},board:board,hasIce:!!go}
       },
       gun:function(key,plain,list){if(list&&!plain)return withEq(list,function(){return window.FFG.gun(key,false)});
