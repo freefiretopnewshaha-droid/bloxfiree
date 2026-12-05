@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<link rel="manifest" href="manifest.json">
+<meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>(function(){try{var m={name:"Lobby FF 3D",short_name:"Lobby FF",start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:"fullscreen",orientation:"landscape",background_color:"#0f2347",theme_color:"#0f2347",icons:[{src:new URL('icon-192.png',location.href).href,sizes:"192x192",type:"image/png"}]};var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){var l2=document.createElement('link');l2.rel='manifest';l2.href='manifest.json';document.head.appendChild(l2)}})()</script>
 <meta name="theme-color" content="#0f2347">
 <link rel="icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
@@ -473,6 +474,7 @@ window.__bootA=function(){(function(){
     setTimeout(fit,200);
   }
   window.__lockLand=lockLand;
+  lockLand();addEventListener('load',lockLand);
   ['fullscreenchange','webkitfullscreenchange','visibilitychange','orientationchange'].forEach(function(e){document.addEventListener(e,function(){if(!document.hidden)lockLand()})});
   var _fsN=0,_fsTry=function(){if(++_fsN>3)return;var el=document.documentElement,rf=el.requestFullscreen||el.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{var q=rf.call(el);if(q&&q.catch)q.catch(function(){})}catch(e){}}lockLand()};
   document.addEventListener('pointerup',_fsTry,{once:false,passive:true});
