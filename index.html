@@ -115,8 +115,10 @@ body.co .menu,body.co .squad,body.co .go,body.co .slots,body.co .hint,body.co .b
 .prof{cursor:pointer}
 .pfsc{flex:1;min-height:0;overflow:auto;padding-bottom:6px}
 .pfh{position:relative;display:flex;gap:10px;align-items:stretch;padding:10px 10px 26px;border-radius:6px;background:linear-gradient(110deg,#ffc21a 0 38%,#23232b 38% 100%);border:2px solid #ffc21a}
-.pfav{width:78px;height:78px;flex-shrink:0;border:3px solid #2b1a00;background:linear-gradient(#2a3f6e,#121c33);overflow:hidden;border-radius:4px;display:flex;align-items:center;justify-content:center}
-.pfav img{display:block;width:150%;max-width:none;margin-top:-6px;align-self:flex-start}
+.pfav{position:relative;width:78px;height:78px;flex-shrink:0;border:3px solid #2b1a00;background:linear-gradient(#1f2a44,#0f1626);border-radius:6px}
+.pfav img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.pfav .vbadge{position:absolute;right:-10px;top:-10px;width:30px;height:30px}
+.sl .nm,.fr[data-pf]{cursor:pointer}
 .pfi{flex:1;min-width:0;background:#e7e7ec;color:#1a1a22;border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
 .pfn{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;letter-spacing:1px}
 .pfn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -880,24 +882,83 @@ window.__bootA=function(){(function(){
     var r=e.target.closest('[data-mode]');if(r){mi=+r.getAttribute('data-mode');ask.style.display='none';applyMode()}
   });
   // ===== PERFIL (clique no topo) e EVENTOS =====
-  var perfilEl=document.getElementById('perfil'),evEl=document.getElementById('eventos'),pfTab=0,pfRen=false,pfImg='',likes=0,medals=0,hopRun=false;
-  function skinPic(){
-    try{
-      var g=hero.clone(true),rm=[];g.position.set(0,0,0);g.rotation.set(0,0,0);
-      g.traverse(function(o){if(o.visible===false)rm.push(o)});
-      rm.forEach(function(o){if(o.parent)o.parent.remove(o)});
-      return snap(g,300,380,0.1,-0.4);
-    }catch(e){return ''}
+  var perfilEl=document.getElementById('perfil'),evEl=document.getElementById('eventos'),pfTab=0,pfRen=false,pfWho=null,pfSig='',likes=0,medals=0,hopRun=false;
+  // selo igual ao do banner do lobby (IDs do SVG renomeados para não repetir)
+  function pfSeal(k){
+    if(!k)return '';
+    if(k!=='v')return '<i class="vbadge vk vk-'+k+'" aria-label="'+VKN[k]+'"></i>';
+    var o=document.querySelector('.ffsq svg.vbadge');if(!o)return VN;
+    return o.outerHTML.replace(/ style="[^"]*visibility[^"]*"/,'').replace(/id="(\w+)"/g,'id="$1_pf"').replace(/url\(#(\w+)\)/g,'url(#$1_pf)');
   }
-  function copyId(){
-    var t=String(myId);
+  function pfBanner(bn,k){return '<div class="pfav"><img src="'+bn.img+'" alt="'+bn.n+'">'+pfSeal(k)+'</div>'}
+  function bannerOf(f){
+    var all=window.__pool?window.__pool():{},r=BANNER_FF;
+    (f.e||[]).forEach(function(id){if(Object.prototype.hasOwnProperty.call(all,id)&&all[id].c==='banner')r=all[id]});
+    return r;
+  }
+  // dados do meu perfil que os outros jogadores recebem
+  window.__myPf=function(){return{lv:lv,likes:likes,pass:!!passOwned,br:brPts,cs:csStars,m:[medalsBy[0].slice(-30),medalsBy[1].slice(-30)],voff:!!(window.__vRaw&&__vRaw()&&!__vOn()),vc:vcKind?vCode(myId,vcKind):''}};
+  window.__vcCheck=function(id,code){for(var i=0;i<VKS.length;i++)if(vCode(id,VKS[i])===code)return VKS[i];return null};
+  // selo dos outros direto do banco, em tempo real
+  var fbSeal={};
+  function sealPull(id){
+    if(!VDB_URL||!id||id===myId)return;
+    try{fetch(VDB_URL+'/selo/'+encodeURIComponent(id)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(k){
+      k=(typeof k==='string'&&VKS.indexOf(k)>=0)?k:null;
+      var old=fbSeal[id],nw=k?k:(old!==undefined&&old!==null?false:null); // false = o selo foi tirado
+      if(nw===old)return;fbSeal[id]=nw;
+      if(old===undefined&&nw===null)return;
+      try{window.__team&&__team.re()}catch(e){}pfLive();
+    }).catch(function(){})}catch(e){}
+  }
+  setInterval(function(){if(!document.hidden)(window.__friends||[]).forEach(function(f){sealPull(String(f.id))})},15000);
+  function pfData(){
+    if(!pfWho)return[myName,kOf(myId),(eqOf('banner')||BANNER_FF).id,lv,likes,passOwned,brPts,csStars];
+    return[pfWho.n,kOf(pfWho.id),bannerOf(pfWho).id,!!pfWho.on,pfWho.pf||null,mates.indexOf(pfWho)>-1];
+  }
+  function pfLive(){ // redesenha o perfil aberto só quando algo muda
+    if(perfilEl.style.display!=='block'||pfRen)return;
+    if(JSON.stringify(pfData())===pfSig)return;
+    var a=perfilEl.querySelector('.pfsc'),top=a?a.scrollTop:0;drawPerfil();
+    var b=perfilEl.querySelector('.pfsc');if(b)b.scrollTop=top;
+  }
+  setInterval(pfLive,500);
+  setInterval(function(){if(pfWho&&perfilEl.style.display==='block'&&!document.hidden)sealPull(String(pfWho.id))},3000);
+  function openPlayer(f){
+    if(!f)return;
+    ask.style.display='none';pfRen=false;pfWho=f;pfTab=mi;sealPull(String(f.id));openPanel(perfilEl);drawPerfil();
+  }
+  function drawOther(){
+    var f=pfWho,d=f.pf,k=kOf(f.id),nome=f.n===String(f.id)?'Aguardando…':f.n;
+    var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">PERFIL</div><button class="mbtn" id="pfx">✕ Fechar</button></div><div class="pfsc">';
+    h+='<div class="pfh">'+pfBanner(bannerOf(f),k);
+    h+='<div class="pfi"><div class="pfn">'+VNK(k)+'<span>'+esc(nome)+'</span></div><div class="pfl">'+(f.on?'🟢 Online':'⚪ Offline')+(k?' · Verificado '+VKN[k]:'')+'</div>';
+    h+='<div class="pfr"><span style="display:flex;align-items:center;gap:6px"><span class="pfps'+(d&&d.pass?' on':'')+'">🎟</span><small class="pfpt'+(d&&d.pass?' on':'')+'">'+(!d?'Passe: —':d.pass?'Passe Booyah':'Passe não comprado')+'</small></span><span class="pflk">👍 '+(d?d.likes:'—')+'</span></div></div>';
+    h+='<div class="pfb2"><span style="color:#2b1a00">Nvl. '+(d?d.lv:'—')+'</span><span>UID: '+esc(String(f.id))+' <button class="pfic" id="pfcp" aria-label="Copiar ID" style="color:#fff">⧉</button></span></div></div>';
+    if(d){
+      var b0=brPts,c0=csStars;
+      try{ // desenha as patentes com os pontos do outro jogador
+        brPts=d.br;csStars=d.cs;
+        var o=rankOf(pfTab),md=d.m[pfTab];
+        h+='<div class="pft">';[0,1].forEach(function(i){h+='<button data-pft="'+i+'" class="'+(i===pfTab?'on':'')+'">'+MKEYS[i]+rkBadge(i,false)+'</button>'});
+        h+='</div><div class="pfm"><div class="pfs"><div>TEMPORADA<br><span style="font-size:22px;color:#ffc21a">'+curSz+'</span></div><div style="text-align:center">'+rkBadge(pfTab,64)+'<div style="font-size:11px;margin-top:2px">'+o.r.n+'</div><div style="font-size:12px;color:#ffc21a">'+valTxt(o.v,o.cs)+'</div></div></div>';
+        h+='<div class="pfs"><div>MEDALHA<br>DO MESTRE</div><div class="medal '+(md.length?'g':'z')+'">'+md.length+'</div></div></div>';
+      }finally{brPts=b0;csStars=c0}
+    }else h+='<div style="font-size:12px;opacity:.8;text-align:center;padding:14px">Nível e patentes aparecem quando este jogador ficar online.</div>';
+    if(mates.indexOf(f)>-1)h+='<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="mbtn" id="pfrm">✖ Remover da equipe</button></div>';
+    perfilEl.innerHTML=h+'</div></div>';
+  }
+  function copyId(id){
+    var t=String(id||myId);
     function ok(){say('📋 ID copiado: '+t)}
     function fb(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:-999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){say('ID: '+t)}a.remove()}
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()}catch(e){fb()}
   }
   function drawPerfil(){
+    pfSig=JSON.stringify(pfData());
+    if(pfWho){drawOther();return}
     rkCheckSeason();var o=rankOf(pfTab),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">PERFIL</div><button class="mbtn" id="pfx">✕ Fechar</button></div><div class="pfsc">';
-    h+='<div class="pfh"><div class="pfav">'+(pfImg?'<img src="'+pfImg+'" alt="">':'<span style="font-size:40px">🧑</span>')+'</div>';
+    h+='<div class="pfh">'+pfBanner(eqOf('banner')||BANNER_FF,kOf(myId));
     h+='<div class="pfi"><div class="pfn">'+VNK(kOf(myId))+'<span>'+esc(myName)+'</span><button class="pfic" id="pfren" aria-label="Trocar nome">✎</button></div><div class="pfl">Português</div>';
     h+='<div class="pfr"><span style="display:flex;align-items:center;gap:6px"><span class="pfps'+(passOwned?' on':'')+'" id="pfps">🎟</span><small class="pfpt'+(passOwned?' on':'')+'">'+(passOwned?'Passe Booyah':'Passe não comprado')+'</small></span><button class="pflk" id="pflk">👍 '+likes+'</button></div></div>';
     h+='<div class="pfb2"><span style="color:#2b1a00">Nvl. '+lv+'</span><span>UID: '+myId+' <button class="pfic" id="pfcp" aria-label="Copiar ID" style="color:#fff">⧉</button></span></div></div>';
@@ -912,8 +973,14 @@ window.__bootA=function(){(function(){
     perfilEl.innerHTML=h+'</div>';
   }
   perfilEl.addEventListener('click',function(e){
-    var t=e.target.closest('#pfx,#pfren,#pnok,#pncl,#pfcp,#pflk,#pfps,#pfout,#pfvc,[data-pft]');if(!t)return;
+    var t=e.target.closest('#pfx,#pfren,#pnok,#pncl,#pfcp,#pflk,#pfps,#pfout,#pfvc,#pfv,#pfrm,[data-pft]');if(!t)return;
     if(t.id==='pfx'){closePanel();return}
+    if(pfWho){
+      if(t.id==='pfcp')copyId(pfWho.id);
+      else if(t.id==='pfrm'){var f=pfWho,i=mates.indexOf(f);if(i>-1){mates[i]=null;if(window.ACC&&ACC.leave)ACC.leave(f);closePanel();say(f.n+' saiu da equipe')}}
+      else if(t.hasAttribute('data-pft')){pfTab=+t.getAttribute('data-pft');drawPerfil()}
+      return;
+    }
     if(t.id==='pfren'){pfRen=true;drawPerfil();setTimeout(function(){var i=document.getElementById('pnin');if(i){i.focus();i.select()}},60);return}
     if(t.id==='pncl'){pfRen=false;drawPerfil();return}
     if(t.id==='pnok'){
@@ -930,7 +997,8 @@ window.__bootA=function(){(function(){
     if(t.id==='pfps'){say(passOwned?'🎟 Passe Booyah ativo':'🎟 Passe Booyah não comprado');return}
     pfTab=+t.getAttribute('data-pft');drawPerfil();
   });
-  document.querySelector('.prof').addEventListener('click',function(){pfRen=false;pfTab=mi;pfImg=skinPic();openPanel(perfilEl);drawPerfil()});
+  function openMe(){pfRen=false;pfWho=null;pfTab=mi;openPanel(perfilEl);drawPerfil()}
+  document.querySelector('.prof').addEventListener('click',openMe);
   // eventos: Natal até 30/12
   var EMO=[{e:'🎅',n:'Ho Ho Ho'},{e:'⛄',n:'Boneco de Neve'},{e:'🎄',n:'Árvore Dançante'},{e:'🎁',n:'Presente Surpresa'},{e:'🦌',n:'Rena Saltitante'},{e:'🔔',n:'Sinos de Natal'},{e:'🍪',n:'Biscoito de Gengibre'},{e:'❄️',n:'Chuva de Neve'}];
   function evInfo(){
@@ -1303,7 +1371,10 @@ window.__bootA=function(){(function(){
   addEventListener('pointerup',function(e){if(!tpd)return;var q=tpd;tpd=null;
     if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10||performance.now()-q.t>450||document.body.classList.contains('co')||document.getElementById('emw'))return;
     var rot=document.body.classList.contains('rot'),u=rot?q.y:q.x,vv=rot?innerWidth-q.x:q.y,b=heroBox(),px_=(b.r-b.l)*.2,py=b.h*.1;
-    if(u>=b.l-px_&&u<=b.r+px_&&vv>=b.t-py&&vv<=b.b+py)openWheel(b)});
+    if(u>=b.l-px_&&u<=b.r+px_&&vv>=b.t-py&&vv<=b.b+py){openWheel(b);return}
+    if(e.target!==canvas)return;
+    var W=rot?innerHeight:innerWidth,H=rot?innerWidth:innerHeight,rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(u/W*2-1,1-vv/H*2),camera);
+    for(var j=0;j<3;j++)if(mates[j]&&mateG[j]&&mateG[j].visible&&rc.intersectObject(mateG[j],true).length){openPlayer(mates[j]);return}});
   (function(){var mb=document.createElement('button');mb.className='mbtn';mb.id='emBtn';mb.textContent='Emotes';mb.onclick=function(){if(document.body.classList.contains('co'))return;openWheel(heroBox())};document.querySelector('.music').appendChild(mb)})();
 
   // ===== LOJA: peitorais (50 💎) e calças (25 💎) =====
@@ -1779,7 +1850,12 @@ window.__bootA=function(){(function(){
   document.getElementById('pid').textContent=myId;document.getElementById('pname').textContent=myName;
   var vOff=false;try{vOff=localStorage.getItem('bf_veq_'+myId)==='0'}catch(e){}
   function vOn(){return !vOff}   // V equipado? (padrão: sim)
-  function kOf(id){if(id===myId&&!vOn())return false;return normK(verified[id]||(window.__VER&&window.__VER[id])||(id===myId&&(rvKind||vcKind)))}
+  function kOf(id){
+    if(id===myId){if(!vOn())return false;return normK(verified[id]||(window.__VER&&window.__VER[id])||rvKind||vcKind)}
+    var f=(window.__friends||[]).filter(function(x){return String(x.id)===String(id)})[0],d=f&&f.pf;
+    if(d&&d.voff)return false; // o jogador desequipou o selo
+    if(myId!==OWNER_ID&&fbSeal[id]===false)return false;
+    return normK(verified[id]||fbSeal[id]||(myId!==OWNER_ID||verified[id]===undefined?(window.__VER&&window.__VER[id]):false)||(verified[id]===undefined&&d&&d.vck))}
   function isV(id){return !!kOf(id)}
   window.__vRaw=function(){return !!verified[myId]||!!(window.__VER&&window.__VER[myId])||!!vcKind||!!rvKind};
   window.__vName=function(){return VKN[normK(verified[myId]||(window.__VER&&window.__VER[myId])||rvKind||vcKind)||'v']};   // a pessoa É verificada?
@@ -1863,7 +1939,7 @@ window.__bootA=function(){(function(){
   addEventListener('resize',layoutMates);
   function render(){
     var c=cfg[modes[mi]]||{n:0,dx:[]},h='',cnt=0;
-    if(modes[mi]!=='Solo')h+='<div class="sl" style="left:50%"><div class="nm">'+VNK(kOf(myId))+esc(myName)+'</div><div class="nm" style="padding:2px 8px;font-size:10px">'+rkBadge(mi,false)+' '+rankOf(mi).r.n+'</div></div>';
+    if(modes[mi]!=='Solo')h+='<div class="sl" style="left:50%" data-me="1"><div class="nm">'+VNK(kOf(myId))+esc(myName)+'</div><div class="nm" style="padding:2px 8px;font-size:10px">'+rkBadge(mi,false)+' '+rankOf(mi).r.n+'</div></div>';
     for(var i=0;i<c.n;i++){
       var m=mates[i];if(m)cnt++;
       h+='<div class="sl" style="left:calc(50% + '+c.dx[i]+' * var(--u))" data-i="'+i+'">'+(m?'<div class="nm">'+VNK(kOf(m.id))+esc(m.n)+'</div>':'<div class="circ">+</div><div class="nm">Convidar</div>')+'</div>';
@@ -1878,9 +1954,10 @@ window.__bootA=function(){(function(){
     teamEl.textContent='\ud83d\udc65 EQUIPE '+cnt+'/'+c.n;teamEl.style.display=c.n?'':'none';
   }
   slotsEl.addEventListener('click',function(e){
+    if(e.target.closest('.sl[data-me]')){openMe();return}
     var s=e.target.closest('.sl[data-i]');if(!s)return;
     var i=+s.getAttribute('data-i');
-    if(mates[i]){var mm=mates[i];say(mm.n+' saiu da equipe');mates[i]=null;render();if(window.ACC&&ACC.leave)ACC.leave(mm)}
+    if(mates[i])openPlayer(mates[i]);
     else{inviteIdx=i;drawFriends(false);ask.style.display='flex'}
   });
   function drawFriends(adding){
@@ -1890,7 +1967,7 @@ window.__bootA=function(){(function(){
       h+='<div class="flist">';
       friends.forEach(function(f,k){
         var on=mates.indexOf(f)>-1;
-        h+='<div class="fr"><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:'+(f.on?'#3ddc5a':'#888')+'"></i>'+VNK(kOf(f.id))+esc(f.n===String(f.id)?'Aguardando…':f.n)+'<small style="opacity:.6;font-weight:600;font-size:10px"> ID '+f.id+(f.on?' · online':' · offline')+'</small></span>'+(on?'<span style="font-size:11px;opacity:.7">Na equipe</span>':(f.on?'<button class="mbtn" data-k="'+k+'">Convidar</button>':'<span style="font-size:11px;opacity:.7">Offline <button class="mbtn" data-x="'+f.id+'" style="padding:1px 7px;margin-left:4px">✕</button></span>'))+'</div>';
+        h+='<div class="fr" data-pf="'+k+'"><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:'+(f.on?'#3ddc5a':'#888')+'"></i>'+VNK(kOf(f.id))+esc(f.n===String(f.id)?'Aguardando…':f.n)+'<small style="opacity:.6;font-weight:600;font-size:10px"> ID '+f.id+(f.on?' · online':' · offline')+'</small></span>'+(on?'<span style="font-size:11px;opacity:.7">Na equipe</span>':(f.on?'<button class="mbtn" data-k="'+k+'">Convidar</button>':'<span style="font-size:11px;opacity:.7">Offline <button class="mbtn" data-x="'+f.id+'" style="padding:1px 7px;margin-left:4px">✕</button></span>'))+'</div>';
       });
       h+='</div>';
     }
@@ -1914,7 +1991,8 @@ window.__bootA=function(){(function(){
     var kk=t.getAttribute&&t.getAttribute('data-k');
     if(kk!==null&&kk!==undefined){var f=friends[+kk],ix=inviteIdx;ask.style.display='none';
       var put=function(){if(!mates[ix])mates[ix]=f;else window.__team.join(f);render();say(f.n+' entrou na equipe')};
-      if(window.ACC&&ACC.invite){say('Convite enviado para '+f.n);ACC.invite(f,function(ok,why){if(ok)put();else say(why||(f.n+' recusou'))})}else put()}
+      if(window.ACC&&ACC.invite){say('Convite enviado para '+f.n);ACC.invite(f,function(ok,why){if(ok)put();else say(why||(f.n+' recusou'))})}else put();return}
+    var row=!t.closest('button,input')&&t.closest('[data-pf]');if(row)openPlayer(friends[+row.getAttribute('data-pf')]);
   });
   render();
     // monta o visual de um amigo: equipa as skins dele por um instante, copia e volta ao seu
@@ -3320,7 +3398,15 @@ function loadPeer(){
 function whenPeer(cb){if(pl)cb(pl===1);else plq.push(cb)}
 
 // ---------- amigos ----------
-function saveFr(){jset('bf_fr_'+acc.id,Object.keys(fmap).map(function(k){return{id:k,n:fmap[k].n}}))}
+function saveFr(){jset('bf_fr_'+acc.id,Object.keys(fmap).map(function(k){var f=fmap[k];return{id:k,n:f.n,e:f.e,pf:f.pf}}))}
+function myPf(){try{return window.__myPf?__myPf():null}catch(e){return null}}
+function cleanPf(id,p){
+  if(!p||typeof p!=='object')return null;
+  function n(x,max){x=Math.floor(+x)||0;return Math.max(0,Math.min(max,x))}
+  function md(a){return Array.isArray(a)?a.slice(0,30).map(function(x){return n(x,9999)}):[]}
+  var vc=String(p.vc||'').slice(0,20);
+  return{lv:n(p.lv,999),likes:n(p.likes,1e9),pass:!!p.pass,br:n(p.br,1e7),cs:n(p.cs,1e5),m:[md(p.m&&p.m[0]),md(p.m&&p.m[1])],voff:!!p.voff,vc:vc,vck:vc&&window.__vcCheck?__vcCheck(id,vc):null};
+}
 function addF(id,n){
   var f=fmap[id];
   if(!f){f={id:id,n:n||id,on:false,k:(window.__SK||[])[(+id)%4]};fmap[id]=f;if(FR)FR.push(f)}
@@ -3335,7 +3421,7 @@ function send(id,m){var c=conns[id];if(c&&c.open){try{c.send(m);return true}catc
 function setup(c){
   var id=fidOf(c);
   if(!/^\d{4,}$/.test(id)||(acc&&id===acc.id)){try{c.close()}catch(e){}return}
-  c.on('open',function(){c._lm=Date.now();try{c.send({t:'hi',n:acc.name,l:myLook(),e:myEqList()})}catch(e){}});
+  c.on('open',function(){c._lm=Date.now();try{c.send({t:'hi',n:acc.name,l:myLook(),e:myEqList(),p:myPf()})}catch(e){}});
   c.on('data',function(m){onMsg(c,id,m)});
   c.on('close',function(){drop(c,id)});
   c.on('error',function(){drop(c,id)});
@@ -3353,12 +3439,12 @@ function onMsg(c,id,m){
   var f;
   if(m.t==='hi'){
     var isNew=!fmap[id];
-    f=addF(id,String(m.n||id).slice(0,14));conns[id]=c;f.on=true;if(m.e)f.e=cleanE(m.e);if(m.l)setLook(f,m.l);flushG(id);sendV(c);refresh();
+    f=addF(id,String(m.n||id).slice(0,14));conns[id]=c;f.on=true;if(m.e)f.e=cleanE(m.e);if(m.p)f.pf=cleanPf(id,m.p);saveFr();if(m.l)setLook(f,m.l);flushG(id);sendV(c);refresh();
     if(isNew&&!adding[id]&&id!==OWN)note('👥 '+f.n+' te adicionou (ID '+id+')');
     return;
   }
   f=fmap[id];if(!f)return;
-  if(m.t==='look'){if(m.e)f.e=cleanE(m.e);setLook(f,m.l)}
+  if(m.t==='look'){if(m.e)f.e=cleanE(m.e);if(m.p)f.pf=cleanPf(id,m.p);saveFr();setLook(f,m.l)}
   else if(m.t==='v')onV(id,m);
   else if(m.t==='gift')onGift(id,m);
   else if(m.t==='gack')onAck(id,m);
@@ -3470,9 +3556,9 @@ function onGift(id,m){
 }
 function onAck(id,m){GQ=GQ.filter(function(q){return !(q.gid===m.gid&&q.to===id)});jset('bf_gq',GQ)}
 setInterval(function(){
-  var l=myLook();if(l){var le=myEqList(),j=JSON.stringify([l,le]);if(j!==lastL){lastL=j;Object.keys(conns).forEach(function(i){if(conns[i]&&conns[i].open)try{conns[i].send({t:'look',l:l,e:le})}catch(e){}})}}
+  var l=myLook();if(l){var le=myEqList(),pf=myPf(),j=JSON.stringify([l,le,pf]);if(j!==lastL){lastL=j;Object.keys(conns).forEach(function(i){if(conns[i]&&conns[i].open)try{conns[i].send({t:'look',l:l,e:le,p:pf})}catch(e){}})}}
   GQ.forEach(function(q){flushG(q.to)});
-},3000);
+},1000);
 setInterval(function(){   // batimento: evita a conexão "sumir" por ficar parada
   Object.keys(conns).forEach(function(i){var c=conns[i];if(c&&c.open)try{c.send({t:'ping'})}catch(e){}});
 },5000);
@@ -3702,7 +3788,7 @@ function finish(a,p){
   var s=$('start');if(s)s.style.display='none';
   FR=window.__friends;
   jget('bf_fr_'+a.id,jget('bf_fr_old_'+a.sk,[])).forEach(function(x){
-    if(x&&/^\d{4,}$/.test(x.id)&&!fmap[x.id]){var f={id:x.id,n:x.n||x.id,on:false,k:(window.__SK||[])[(+x.id)%4]};fmap[x.id]=f;FR.push(f)}
+    if(x&&/^\d{4,}$/.test(x.id)&&!fmap[x.id]){var f={id:x.id,n:x.n||x.id,on:false,k:(window.__SK||[])[(+x.id)%4],e:cleanE(x.e),pf:cleanPf(x.id,x.pf)};fmap[x.id]=f;FR.push(f)}
   });
   if(p&&a.prov){delete a.prov;if(a.keep!==false)jset('bf_acc',a)}
   if(p)attach(p);
