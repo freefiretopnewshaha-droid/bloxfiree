@@ -482,7 +482,7 @@ window.__bootA=function(){(function(){
   document.addEventListener('pointerup',_fsTry,{once:false,passive:true});
   // itens, cofre e loja
   var cofreEl=document.getElementById('cofre'),lojaEl=document.getElementById('loja'),royaleEl=document.getElementById('royale'),cofreCat='top',cofreSel=null,passeEl=document.getElementById('passe'),armasEl=document.getElementById('armas'),labEl=document.getElementById('lab'),qkEl=document.getElementById('quick'),armCat='w_m4a1',armSel=null;
-  var CAT=[{k:'banner',n:'Banner'},{k:'top',n:'Peitoral'},{k:'pants',n:'Calça'},{k:'shoes',n:'Sapatos'},{k:'hat',n:'Chapéu'},{k:'mask',n:'Máscara'},{k:'head',n:'Cabeça (Animes)'},{k:'conjunto',n:'Conjunto'},{k:'prancha',n:'Prancha'}],CATA=[{k:'parede',n:'Parede de Gelo'}];
+  var CAT=[{k:'banner',n:'Banner'},{k:'top',n:'Peitoral'},{k:'pants',n:'Calça'},{k:'shoes',n:'Sapatos'},{k:'hat',n:'Chapéu'},{k:'mask',n:'Máscara'},{k:'head',n:'Cabeça'},{k:'conjunto',n:'Conjunto'},{k:'prancha',n:'Prancha'}],CATA=[{k:'parede',n:'Parede de Gelo'}];
   var RED=0xd01f1f,WH=0xffffff,SKINHEX=0x8b5a2b;
   var BANIMG='data:image/jpeg;base64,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',FFIMG="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%231f2a44'/><stop offset='1' stop-color='%230f1626'/></linearGradient></defs><rect width='100' height='100' fill='url(%23g)'/><rect x='2' y='2' width='96' height='96' rx='10' fill='none' stroke='%23ffc21a' stroke-width='4'/><text x='50' y='66' font-size='46' font-weight='900' font-style='italic' text-anchor='middle' fill='%23ffc21a' font-family='Arial'>FF</text></svg>";
   var BANNER_FF={id:'bn_ff',c:'banner',n:'Banner FF',img:FFIMG},BANNER_ASA={id:'bn_asa',c:'banner',n:'Banner Asa (Verificados)',img:BANIMG,vOnly:true};
@@ -512,6 +512,92 @@ window.__bootA=function(){(function(){
     {id:'mn_pants',c:'pants',g:'f',n:'Saia da Mamãe Noel',col:{p:RED},deco:function(g){
       box(1.32,0.5,0.76,RED,0,1.0,0,g);box(1.4,0.12,0.82,WH,0,0.72,0,g);box(0.54,0.14,0.54,WH,-0.28,0.17,0,g);box(0.54,0.14,0.54,WH,0.28,0.17,0,g)}}
   ];
+
+  // ===== COELHÃO (SKIN: cabeça + peitoral + short; não é conjunto) =====
+  // Coelho forte de pelo creme, tanquinho, orelhas compridas e short rosa de doce (babado de chantilly, bolinhas, confeito e bala).
+  var CB_F=0xf3ece0,CB_F2=0xfffaf2,CB_SH=0xd8ccba,CB_PK=0xff8fb8,CB_PK2=0xffc4da,CB_PKD=0xe2538f,CB_G=null;
+  function cbE(g,c,x,y,z,rx,ry,rz){if(!CB_G)CB_G=new THREE.SphereGeometry(1,18,14);var m=new THREE.Mesh(CB_G,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(rx,ry,rz);g.add(m);return m}
+  function cbEar(g,s){
+    var e=new THREE.Group();e.position.set(s*.25,3.1,-.03);e.rotation.set(-.1,0,-s*.14);g.add(e);
+    cbE(e,CB_F,0,.02,0,.21,.15,.2);
+    cbE(e,CB_F,0,.3,0,.17,.34,.1);cbE(e,CB_PK2,0,.3,.066,.098,.28,.05);
+    var u=new THREE.Group();u.position.set(0,.56,0);u.rotation.set(-.38,0,-s*.2);e.add(u);
+    cbE(u,CB_F,0,0,0,.155,.14,.1);
+    cbE(u,CB_F,0,.26,0,.15,.3,.095);cbE(u,CB_PK2,0,.26,.06,.087,.24,.05);cbE(u,CB_PK,0,.47,.07,.05,.07,.03)
+  }
+  function cbHead(g){
+    var B=function(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,g)};
+    cbEar(g,-1);cbEar(g,1);
+    cbE(g,CB_F,0,3.17,.08,.34,.1,.34);                       // topete entre as orelhas
+    [-1,1].forEach(function(s){
+      cbE(g,CB_F,s*.4,2.5,.3,.12,.17,.2);                     // buchecha de pelo
+      cbE(g,CB_PK2,s*.3,2.6,.45,.085,.06,.02);               // blush
+      B(.22,.27,.03,0x111111,s*.2,2.78,.485);                 // olhão
+      B(.075,.075,.02,0xffffff,s*.17,2.86,.505);B(.04,.04,.02,0xffffff,s*.235,2.7,.505); // brilho
+      var br=B(.27,.06,.04,CB_SH,s*.2,2.99,.49);br.rotation.z=s*.14; // sobrancelha
+      cbE(g,CB_F2,s*.125,2.45,.5,.15,.125,.14);               // focinho
+      B(.08,.14,.03,0xffffff,s*.047,2.33,.64);                // dentes de coelho
+      var wk=[-.2,0,.2];wk.forEach(function(a){var w=B(.4,.014,.014,0x7b7266,s*.5,2.47+a*.14,.5);w.rotation.z=a*s})
+    });
+    B(.2,.15,.02,CB_SH,0,2.33,.628);
+    cbE(g,CB_PK,0,2.57,.63,.078,.057,.05);                    // nariz
+    B(.02,.08,.02,0x6a4a4a,0,2.48,.64);
+    [-1,1].forEach(function(s){var m=B(.085,.02,.02,0x6a4a4a,s*.04,2.44,.64);m.rotation.z=s*.45})
+  }
+  function cbTop(g){
+    var B=function(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,g)};
+    [-1,1].forEach(function(s){
+      cbE(g,CB_F,s*.78,2.02,0,.28,.26,.28);                   // deltoide
+      cbE(g,CB_F,s*.84,1.62,.03,.26,.3,.27);                  // bíceps
+      cbE(g,CB_F,s*.8,1.3,.03,.23,.36,.23);                   // antebraço
+      cbE(g,CB_F2,s*.78,1.0,.03,.25,.18,.27);                 // patinha
+      B(.05,.025,.03,CB_SH,s*.78+.07,.98,.3);B(.05,.025,.03,CB_SH,s*.78-.07,.98,.3);
+      cbE(g,CB_F,s*.3,2.2,-.02,.27,.15,.3);                   // trapézio
+      cbE(g,CB_F,s*.52,1.55,0,.1,.5,.28);                     // dorsal (V)
+      cbE(g,CB_F2,s*.27,1.93,.27,.27,.22,.15);                // peitoral
+      B(.5,.035,.05,CB_SH,s*.27,1.72,.33);
+      for(var r=0;r<3;r++)cbE(g,CB_F2,s*.135,1.58-r*.22,.31,.13,.1,.065) // tanquinho
+    });
+    B(.03,.72,.03,CB_SH,0,1.37,.325);B(.5,.022,.03,CB_SH,0,1.47,.325);B(.5,.022,.03,CB_SH,0,1.25,.325);B(.5,.022,.03,CB_SH,0,1.03+.0,.325);
+    cbE(g,CB_F2,0,2.17,.3,.28,.12,.14)                        // pelo do peito
+  }
+  function cbPants(g){
+    var B=function(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,g)};
+    var SP=[0xffe14a,0x7de8c0,0x8fd3ff,0xc59bff,0xffffff];
+    [-1,1].forEach(function(s){
+      var x0=s*.28;
+      B(.52,.46,.54,CB_PK,x0,.78,0);                          // short rosa
+      [[-.13,.9],[.11,.74],[-.02,.64],[.14,.92]].forEach(function(d){cbE(g,0xffffff,x0+d[0],d[1],.27,.05,.05,.012)}); // bolinhas
+      [[.84,.08],[.68,-.12]].forEach(function(d){cbE(g,0xffffff,x0+s*.26,d[0],d[1],.012,.05,.05)});
+      cbE(g,0xffffff,x0,.8,-.27,.05,.05,.012);
+      for(var k=0;k<5;k++){var sp=B(.1,.028,.028,SP[(k+(s>0?2:0))%5],x0+(k%2?.1:-.1)+(k-2)*.04,.58+k*.09,.275);sp.rotation.z=(k*1.3)%1.6-.8} // confeitos
+      [-.245,-.1225,0,.1225,.245].forEach(function(t){
+        cbE(g,CB_F2,x0+t,.56,.245,.075,.065,.075);cbE(g,CB_F2,x0+t,.56,-.245,.075,.065,.075);
+        if(Math.abs(t)<.24){cbE(g,CB_F2,x0-.245,.56,t,.075,.065,.075);cbE(g,CB_F2,x0+.245,.56,t,.075,.065,.075)}
+      });                                                     // babado de chantilly
+      cbE(g,CB_F,x0,.15,.2,.29,.15,.43);                      // pé de coelho
+      [-.14,0,.14].forEach(function(t){cbE(g,CB_F2,x0+t,.1,.6,.085,.07,.09)});
+      cbE(g,CB_PK2,x0,.06,.3,.15,.03,.22)
+    });
+    B(1.18,.16,.66,0xffffff,0,1.04,0);                        // cós listrado
+    [-.5,-.25,0,.25,.5].forEach(function(x){B(.13,.165,.67,CB_PK,x,1.04,0)});
+    cbE(g,CB_PKD,0,1.04,.37,.11,.1,.07);                      // bala de embrulho
+    [-1,1].forEach(function(s){var c=new THREE.Mesh(new THREE.ConeGeometry(.1,.16,10),new THREE.MeshLambertMaterial({color:0xffffff}));c.position.set(s*.18,1.04,.37);c.rotation.z=-s*Math.PI/2;g.add(c)});
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,6,20),new THREE.MeshLambertMaterial({color:0xffffff}));ring.position.set(0,1.04,.43);g.add(ring);
+    cbE(g,CB_F2,0,1.02,-.47,.25,.25,.25);                     // rabinho fofo
+    [[.17,.1,-.1],[-.17,.1,-.1],[0,.2,-.05],[.1,-.15,-.05],[-.1,-.15,-.05]].forEach(function(d){cbE(g,CB_F2,d[0],1.02+d[1],-.47+d[2]-.1,.11,.11,.11)})
+  }
+  var COELHAO=[
+    {id:'cb_head',c:'head',n:'Coelhão · Cabeça',col:{s:CB_F},deco:cbHead},
+    {id:'cb_top',c:'top',n:'Coelhão · Peitoral',col:{t:CB_F},deco:cbTop},
+    {id:'cb_pants',c:'pants',n:'Coelhão · Short Doce',col:{p:CB_F},deco:cbPants}
+  ];
+  var cbImg;
+  function cbPic(){
+    if(cbImg!==undefined)return cbImg;
+    try{var g=buildChar({s:CB_F,t:CB_F,p:CB_F,h:null});COELHAO.forEach(function(i){i.deco(g)});cbImg=snap(g,160,200,0.1,-0.4)}catch(e){cbImg=''}
+    return cbImg;
+  }
   var BEARC=0x7b4b2a,BELLY=0xe3c39a;
   var BEAR={id:'urso_set',c:'conjunto',n:'Urso de Natal',deco:function(g){
     box(0.7,0.9,0.04,BELLY,0,1.6,0.32,g);
@@ -753,11 +839,19 @@ window.__bootA=function(){(function(){
     {s:'Natal',n:'Token Royale de Natal',price:30,d:'Prêmio: skin completa de Papai Noel (10% de chance por giro)',f:'❄️',pic:function(){return santaPic()},own:owns,give:function(){SANTA.forEach(function(it){items.push(it);regDeco(it)});return '🎅 Você ganhou o Papai Noel! Já está no seu Cofre.'}},
     {s:'Gelo Negro',n:'Token Royale Gelo Negro',price:50,d:'Prêmio: Parede Gel de Gelo com Raios + Parede Gelo Negro com raios (10% de chance por giro)',f:'⚡',pic:function(){return thumb(WALLG)},own:function(){return items.some(function(i){return i.id==='gel_parede'})},give:function(){[WALLB,WALLG].forEach(function(it){items.push(it);regDeco(it)});return '⚡ Você ganhou a Parede Gel de Gelo com Raios! As paredes estão em ARMAS.'}},
     {s:'Top Criminal',n:'Token Royale Top Criminal Dourado',price:60,d:'Prêmio: conjunto Top Criminal Dourado (palhaço criminal): muda de branco brilhante para dourado, com faíscas (10% de chance por giro)',f:'🤡',pic:function(){return thumb(PC)},own:function(){return items.some(function(i){return i.id==='pc_dourado'})},give:function(){items.push(PC);regDeco(PC);return '🤡 Você ganhou o Top Criminal Dourado! Está no COFRE › Conjunto.'}},
-    {s:'Mamãe Noel',n:'Token Royale Mamãe Noel',price:100,d:'Prêmio: skin completa da Mamãe Noel com cabelo · só equipa na personagem FEMININA (10% de chance por giro)',f:'🤶',pic:function(){return mnPic()},own:function(){return items.some(function(i){return i.id==='mn_top'})},give:function(){MN.forEach(function(it){items.push(it);regDeco(it)});return '🤶 Você ganhou a Mamãe Noel! Está no COFRE (só equipa na personagem feminina).'}}
+    {s:'Mamãe Noel',n:'Token Royale Mamãe Noel',price:100,d:'Prêmio: skin completa da Mamãe Noel com cabelo · só equipa na personagem FEMININA (10% de chance por giro)',f:'🤶',pic:function(){return mnPic()},own:function(){return items.some(function(i){return i.id==='mn_top'})},give:function(){MN.forEach(function(it){items.push(it);regDeco(it)});return '🤶 Você ganhou a Mamãe Noel! Está no COFRE (só equipa na personagem feminina).'}},
+    {s:'Coelhão',n:'Token Royale Coelhão',price:100,chance:0.04,d:'Prêmio: skin completa do Coelhão (cabeça com orelhas + peitoral com tanquinho + short rosa de doce) · só skin, não é conjunto (4% de chance por giro)',f:'🐰',pic:function(){return cbPic()},own:function(){return items.some(function(i){return i.id==='cb_top'})},give:function(){COELHAO.forEach(function(it){items.push(it);regDeco(it)});return '🐰 Você ganhou o Coelhão! Está no COFRE › Cabeça, Peitoral e Calça.'}}
   ],tok=0;
+  // ===== TOKENS ROYALE RETIRADOS =====
+  // Para tirar um token do Menu Royale SEM apagar a skin de quem já ganhou:
+  //   escreva o nome curto dele (campo s) na lista abaixo. Ex.: var TK_OFF=['Natal','Presente'];
+  // O token some da loja e ninguém mais consegue ganhar a skin por ele, mas a skin continua registrada
+  // (registerSkin) e salva no Cofre de quem já tinha. NÃO apague o registerSkin/definição da skin.
+  var TK_OFF=[];
+  function TKL(){return TK.filter(function(t){return TK_OFF.indexOf(t.s)<0})}
   function drawRoyale(){
-    var T=TK[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TK.forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+'</button>'});
+    if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto">';
     h+='<div style="font-weight:800;font-size:14px">'+T.n+'</div><div style="font-size:11px;opacity:.8;text-align:center">'+T.d+'</div><div class="ring">';
     RING.forEach(function(p,i){h+='<div class="rt'+(i===cur?' hl':'')+'" style="grid-row:'+p[0]+';grid-column:'+p[1]+'">'+(i===santaTile?'<img src="'+T.pic()+'" alt="">':T.f)+'</div>'});
@@ -768,10 +862,10 @@ window.__bootA=function(){(function(){
   function drawLoja(){lojaEl.innerHTML='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">LOJA</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfm" style="margin:auto">Vazio por enquanto</div></div></div>'}
   function hl(){var t=royaleEl.querySelectorAll('.rt');for(var i=0;i<t.length;i++)t[i].classList.toggle('hl',i===cur)}
   function spin(){
-    var T=TK[tok];if(spinning||T.own())return;
+    var T=TKL()[tok];if(!T||spinning||T.own())return;
     if(diamonds<T.price){ringMsg='Diamantes insuficientes';drawRoyale();return}
     setDia(diamonds-T.price);spinning=true;ringMsg='Girando...';drawRoyale();
-    var win=Math.random()<CHANCE,target=santaTile;
+    var win=Math.random()<(T.chance!=null?T.chance:CHANCE),target=santaTile;
     if(!win){do{target=Math.floor(Math.random()*8)}while(target===santaTile)}
     var c0=cur<0?0:cur,steps=16+((target-c0+8)%8),i=0;
     (function step(){
@@ -1245,6 +1339,7 @@ window.__bootA=function(){(function(){
   window.registerFemSkin=registerFemSkin;
   registerSkin('santa','Skin Papai Noel',SANTA,function(){return santaPic()});
   registerFemSkin('mamae_noel','Skin Mamãe Noel',MN,function(){return mnPic()});
+  registerSkin('coelhao','Skin Coelhão',COELHAO,function(){return cbPic()});
   registerSkin('urso','Urso de Natal',[BEAR]);
   registerSkin('pc_dourado','Top Criminal Dourado',[PC]);
   registerSkin('prancha','Prancha de Natal',[BOARD]);
@@ -2244,10 +2339,10 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     document.getElementById('go').addEventListener('click',function(){if(window.__isGuest&&__isGuest()){say('Só o líder do squad pode decolar. Aguarde ele iniciar.');return}if(mi===1){if(window.startCS){if(csSi===0&&window.__mmFind&&window.FFG&&FFG.team&&FFG.team().length===0)window.__mmFind(function(){window.startCS()});else window.startCS()}return}if(mi===0&&si===0&&window.__brFind&&window.FFG&&FFG.team&&FFG.team().length===0){window.__brFind(FFG.sz(),function(){if(window.startMatch&&!(window.__isGuest&&__isGuest()))window.startMatch()});return}if(window.startMatch)window.startMatch()});
     // ===== SALVAMENTO DA CONTA: skins, equipados, diamantes, moedas, passe, missões, correio, LV =====
     (function(){
-      var KEY='bf_save_'+((window.__ACC&&__ACC.sk)||myId),base={};
+      var KEY='bf_save_'+((window.__ACC&&__ACC.sk)||myId),base={},lostIds=[];
       items.forEach(function(i){base[i.id]=1}); // itens que todo mundo já tem
       function pool(){var m={};Object.keys(SKINS).forEach(function(k){SKINS[k].items.forEach(function(i){m[i.id]=i})});[SANTA,[BEAR,BOARD,WALL,WALLB,WALLG,WALLX,PC],ELF].forEach(function(a){a.forEach(function(i){m[i.id]=i})});return m}
-      function snapshot(){return JSON.stringify({inv:items.filter(function(i){return !base[i.id]}).map(function(i){return i.id}),eq:eq,dia:diamonds,coins:coins,xp:passXp,pass:passOwned,claimed:claimed,
+      function snapshot(){return JSON.stringify({inv:items.filter(function(i){return !base[i.id]}).map(function(i){return i.id}).concat(lostIds.filter(function(id){return !items.some(function(x){return x.id===id})})),eq:eq,dia:diamonds,coins:coins,xp:passXp,pass:passOwned,claimed:claimed,
         miss:MISS.map(function(m){return{id:m.id,p:m.p,c:m.c}}),mails:mails,mailSeq:mailSeq,likes:likes,lv:lv,ax:accXp,mode:[mi,si,csSi]})}
       window.__pool=pool;
       var last='';
@@ -2255,7 +2350,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
         var o=JSON.parse(localStorage.getItem(KEY)||'null');
         if(o){
           var all=pool();
-          (o.inv||[]).forEach(function(id){var it=all[id];if(it&&!items.some(function(x){return x.id===id})){items.push(it);regDeco(it)}});
+          (o.inv||[]).forEach(function(id){var it=all[id];if(it&&!items.some(function(x){return x.id===id})){items.push(it);regDeco(it)}else if(!it&&lostIds.indexOf(id)<0)lostIds.push(id)});
           if(o.eq){Object.keys(eq).forEach(function(k){delete eq[k]});for(var k in o.eq)eq[k]=o.eq[k]}
           setDia(+o.dia||0);setCoin(+o.coins||0);passXp=+o.xp||0;passOwned=!!o.pass;claimed=o.claimed||{};
           (o.miss||[]).forEach(function(s){MISS.forEach(function(m){if(m.id===s.id){m.p=+s.p||0;m.c=!!s.c}})});
