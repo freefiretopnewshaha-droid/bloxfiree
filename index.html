@@ -3713,6 +3713,8 @@ function attach(p){
   sweep();
 }
 function retry0(){
+  // causa do "ID já aberto": o jogo tentava registrar o ID de novo enquanto a conexão antiga (caída) ainda segurava esse ID no servidor. Solta a antiga primeiro.
+  if(peer&&(peer.disconnected||!peer.open)){var _o=peer;peer=null;try{_o.destroy()}catch(e){}return setTimeout(retry0,1500)}
   if(!acc||!window.Peer)return bgPeer();
   var cid=acc.id,pv=acc.prov&&!acc.owner;
   if(pv)cid=(acc.pn||0)>60?rid():String(1002+(acc.pn||0));   // provisório (ficou offline): ao voltar a internet, procura 1002, 1003...
@@ -3973,7 +3975,7 @@ window.ACC={
         var f=fmap[id];if(!f)return clearInterval(iv);
         if(f.n!==id||++t>25){clearInterval(iv);delete adding[id];f.on=true;refresh();cb('✅ '+(f.n===id?'ID '+id:f.n)+' recebeu seu pedido e foi adicionado')}
       },120)}
-      function fail(){delete adding[id];mbReq(id);cb('📨 Pedido enviado para o ID '+id+'. Ele aparece para a pessoa assim que ela estiver com o jogo aberto (reenvio automático). Se o ID estiver errado, toque no ✕ para remover.')}
+      function fail(){delete adding[id];mbReq(id);cb('📨 Pedido enviado para o ID '+id+' (conexão direta: '+(errById[id]||lastErr||'sem resposta')+'). Ele aparece para a pessoa assim que ela estiver com o jogo aberto (reenvio automático). Se o ID estiver errado, toque no ✕ para remover.')}
       (function go(){
         if(!fmap[id])return delete adding[id];
         if(conns[id]&&conns[id].open)return good();
