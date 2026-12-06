@@ -3298,7 +3298,7 @@ function buy(a,k){if(!S||S.ph!=='buy'||a.st!=='up')return false;if(isX(k))return
  if(!W.hasOwnProperty(k))return false;var w=W[k];if(a.money<w[5]||a.sl.some(function(q){return q&&q.w===k}))return false;a.money-=w[5];
  var n=!a.sl[1]?1:!a.sl[0]?0:a.sl[0].w==='USP'?0:a.sl[1].w==='USP'?1:a.cw<0?0:a.cw;if(a.sl[a.cw])a.sl[a.cw].am=a.am;a.sl[n]={w:k,am:w[4]};a.cw=n;a.w=k;a.am=w[4];a.rl=0;return true}
 function slot(a,n){if(a.st!=='up'||!(n===-1||a.sl[n]))return;if(a.sl[a.cw])a.sl[a.cw].am=a.am;a.cw=n;a.rl=0;if(n>=0){a.w=a.sl[n].w;a.am=a.sl[n].am}}
-function wall(a){if(!S||S.ph!=='fight'||a.st!=='up'||a.gel<=0||S.ice.length>=40)return;a.gel--;S.ice.push([+(a.x+Math.sin(a.yaw)*2.2).toFixed(2),+(a.z+Math.cos(a.yaw)*2.2).toFixed(2),+a.yaw.toFixed(2),20,S.iceN=(S.iceN||0)+1]);setIce(S.ice)}
+function wall(a){if(!S||S.ph!=='fight'||a.st!=='up'||a.gel<=0||S.ice.length>=40)return;a.gel--;S.ice.push([+(a.x+Math.sin(a.yaw)*2.2).toFixed(2),+(a.z+Math.cos(a.yaw)*2.2).toFixed(2),+a.yaw.toFixed(2),20,S.iceN=(S.iceN||0)+1,a.i]);setIce(S.ice)}
 function heal(a){if(a.st==='up'&&a.med>0&&a.heal<=0&&a.hp<200)a.heal=((a.ab|0)&1)?1.5:3}
 function jump(a){if(a.st==='up'&&a.y<=0&&S&&S.ph==='fight'){a.vy=8;a.y=.01}}
 function standing(t){return A.filter(function(a){return a.team===t&&a.st==='up'}).length}
@@ -3440,7 +3440,7 @@ function gunModel(k,a,ice){var w=new T.Group(),m=null,list=a.i===me?null:a.eq||[
   else{m=FFG.gun(W[k][7],!a.real,list);if(m)m.rotation.y=-PI/2}}catch(e){m=null}
  if(m)w.add(m);else{part(w,.14,.18,W[k][8]==='p'?.45:1.1,0,0,.1,0x222831);part(w,.1,.3,.14,0,-.2,-.1,0x4a3524)}return w}
 var iceM={};
-function drawIce(){var seen={};(S.ice||[]).forEach(function(q){var id=S.round+'_'+q[4];seen[id]=1;if(iceM[id])return;var g=new T.Group(),m=null;try{m=FFG.wall&&FFG.wall()}catch(e){}
+function drawIce(){var seen={};(S.ice||[]).forEach(function(q){var id=S.round+'_'+q[4];seen[id]=1;if(iceM[id])return;var g=new T.Group(),m=null;try{if(q[5]===me){m=FFG.wall&&FFG.wall()}else{var oa=A[q[5]];if(oa&&oa.real&&window.__pool){var pl=window.__pool();(oa.eq||[]).forEach(function(k){var it=pl[k];if(it&&it.c==='parede'&&!m){m=new T.Group();it.deco(m)}})}}}catch(e){m=null}
   if(m){m.scale.set(1.15,1,1);g.add(m)}else{part(g,3.2,2.5,.4,0,1.25,0,0x9fe3ff);part(g,3.3,.3,.5,0,.15,0,0x4aa8e8);part(g,.7,.4,.45,-.8,2.65,0,0xe8f8ff);part(g,.7,.6,.45,.7,2.75,0,0xe8f8ff)}
   g.position.set(q[0],0,q[1]);g.rotation.y=q[2];scene.add(g);iceM[id]=g;var v=vol(q[0],q[1],60,.3);noise(v,.3,3000,'highpass');thump(v,500,.25)});
  Object.keys(iceM).forEach(function(id){if(!seen[id]){scene.remove(iceM[id]);delete iceM[id]}})}
