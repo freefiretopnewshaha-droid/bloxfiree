@@ -3627,7 +3627,11 @@ function addF(id,n){
 // ---------- conexões entre jogadores ----------
 function fidOf(c){return String(c.peer||'').slice(PFX.length)}
 window.__netSend=function(id,m){return send(id,m)};
-function send(id,m){var c=conns[id];if(c&&c.open){try{c.send(m);return true}catch(e){}}return false}
+var RLT={inv:1,acc:1,no:1,leave:1,chat:1,csStart:1,csQuit:1};
+function rlPost(id,m){if(!acc)return false;try{fetch(NTF+mbTopic(id),{method:'POST',body:JSON.stringify({t:'rl',from:acc.id,k:Date.now(),m:m})}).catch(function(){});return true}catch(e){return false}}
+function send(id,m){var c=conns[id];if(c&&c.open){try{c.send(m);return true}catch(e){}}
+  if(m&&RLT[m.t]&&fmap[id]&&fmap[id].on)return rlPost(id,m);   // sem conexão direta: vai pela caixa do amigo (convite, chat, equipe)
+  return false}
 function setup(c){
   var id=fidOf(c);
   if(!/^\d{4,}$/.test(id)||(acc&&id===acc.id)){try{c.close()}catch(e){}return}
@@ -3692,7 +3696,7 @@ var TURN_APP='',TURN_KEY='',ICE_EXTRA=null;
 function loadIce(cb){if(!TURN_APP||!TURN_KEY||ICE_EXTRA)return cb();var done=0,f=function(){if(!done){done=1;cb()}};setTimeout(f,4000);try{fetch('https://'+TURN_APP+'.metered.live/api/v1/turn/credentials?apiKey='+encodeURIComponent(TURN_KEY)).then(function(r){return r.json()}).then(function(a){if(Array.isArray(a)&&a.length)ICE_EXTRA=a;f()}).catch(f)}catch(e){f()}}
 function claim(id,cb){loadIce(function(){claim0(id,cb)})}
 function claim0(id,cb){
-  var p=new window.Peer(pid(id),{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun.nextcloud.com:443'}].concat(ICE_EXTRA||[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}])}}),fin=0,to=setTimeout(function(){end('timeout')},15000);
+  var p=new window.Peer(pid(id),{debug:0,config:{iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun.nextcloud.com:443'}].concat(ICE_EXTRA||[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}])}}),fin=0,to=setTimeout(function(){end('timeout')},15000);
   function end(r){if(fin)return;fin=1;clearTimeout(to);if(r){try{p.destroy()}catch(e){}}cb(r,p)}
   p.on('open',function(){end(null)});
   p.on('error',function(e){end((e&&e.type)||'erro')});
@@ -3964,7 +3968,7 @@ window.ACC={
     if(!acc||id===acc.id)return cb('Esse é o seu ID');
     if(fmap[id])return cb('Você já tem '+fmap[id].n+' na lista');
     addF(id,id);   // já entra na sua lista na hora; o pedido vai direto para quem tem esse ID
-    rqc[id]=0;mbReq(id);
+    rqc[id]=0;mbReq(id);try{setTimeout(prBeat,1500)}catch(e){}
     cb('📨 ID '+id+' adicionado. Enviando o pedido…');
     if(!window.Peer){try{bgPeer()}catch(e){}return}
     adding[id]=1;
@@ -3990,7 +3994,7 @@ window.ACC={
     Object.keys(conns).forEach(function(id){send(id,{t:'name',n:n})});
   },
   invite:function(f,cb){
-    if(!conns[f.id]||!conns[f.id].open)return cb(false,f.n+' está offline');
+    if((!conns[f.id]||!conns[f.id].open)&&!f.on)return cb(false,f.n+' está offline');
     if(pend[f.id])return cb(false,'Convite já enviado');
     var done=0,t=setTimeout(function(){if(pend[f.id]===wrap)delete pend[f.id];wrap(false,'Sem resposta de '+f.n)},25000);
     function wrap(ok,why){if(done)return;done=1;clearTimeout(t);cb(ok,why)}
@@ -4119,6 +4123,7 @@ function mbStart(){
       var d=JSON.parse(ev.data);if(!d||d.event!=='message')return;
       if(mbSeen.indexOf(d.id)>=0)return;mbSeen.push(d.id);mbSeen=mbSeen.slice(-80);jset('bf_mbseen',mbSeen);
       var m=JSON.parse(d.message);
+      if(m&&m.t==='rl'&&m.m&&typeof m.m==='object'&&RLT[m.m.t]&&fmap[String(m.from)]&&Math.abs(Date.now()-(+m.k||0))<45000){onMsg({send:function(){},open:true},String(m.from),m.m);return}
       if(m&&m.t==='req'&&/^\d{4,}$/.test(String(m.from))&&acc&&String(m.from)!==acc.id){
         var id=String(m.from),nm=String(m.n||id).slice(0,14);
         if(!fmap[id]){addF(id,nm);note('👥 '+nm+' te adicionou (ID '+id+')')}
@@ -4128,6 +4133,29 @@ function mbStart(){
   };
 }
 setInterval(mbStart,3000);
+// ===== PRESENÇA: "online" também vale pelo sinal de vida (a cada 20 s), mesmo se a conexão direta falhar =====
+var prEs=null,prId=null;
+function prTopic(id){return 'bloxfire-pr-'+id+'-v1'}
+function prStart(){
+  if(!acc||prId===acc.id||!window.EventSource)return;
+  if(prEs){try{prEs.close()}catch(e){}}
+  prId=acc.id;
+  try{prEs=new EventSource(NTF+prTopic(acc.id)+'/sse?since=2m')}catch(e){prId=null;return}
+  prEs.onmessage=function(ev){
+    try{
+      var d=JSON.parse(ev.data);if(!d||d.event!=='message')return;
+      var m=JSON.parse(d.message);if(!m||m.t!=='pr')return;
+      var id=String(m.from),f=fmap[id];if(!f||Math.abs(Date.now()-(+m.k||0))>90000)return;
+      f.pres=Date.now();if(m.n&&f.n===id){f.n=String(m.n).slice(0,14);saveFr()}
+      if(!f.on){f.on=true;refresh()}
+      if(!(conns[id]&&conns[id].open)&&peer&&peer.open&&!busy[id]&&Date.now()-(f.ct||0)>12000){f.ct=Date.now();connect(id)}
+    }catch(e){}
+  };
+}
+setInterval(prStart,3000);
+function prBeat(){if(!acc)return;Object.keys(fmap).forEach(function(id,i){setTimeout(function(){try{fetch(NTF+prTopic(id),{method:'POST',body:JSON.stringify({t:'pr',from:acc.id,n:acc.name,k:Date.now()})}).catch(function(){})}catch(e){}},i*700)})}
+setInterval(prBeat,20000);setTimeout(prBeat,4000);
+setInterval(function(){Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.on&&!(conns[id]&&conns[id].open)&&Date.now()-(f.pres||0)>60000){f.on=false;refresh()}})},10000);
 setInterval(function(){Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.n===id&&!(conns[id]&&conns[id].open)&&(rqc[id]=(rqc[id]||0)+1)<=8)mbReq(id)})},15000);
 var sv=jget('bf_acc',null);
 if(sv&&sv.id&&sv.name){if(sv.id==='1001'&&!sv.owner)askOwner(sv);else enter(sv,false)}else login();
