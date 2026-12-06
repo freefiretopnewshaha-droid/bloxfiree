@@ -515,7 +515,7 @@ window.__bootA=function(){(function(){
 
   // ===== COELHÃO (SKIN: cabeça + peitoral + short; não é conjunto) =====
   // Coelho forte de pelo creme, tanquinho, orelhas compridas e short rosa de doce (babado de chantilly, bolinhas, confeito e bala).
-  var CB_F=0xf3ece0,CB_F2=0xfffaf2,CB_SH=0xd8ccba,CB_PK=0xff8fb8,CB_PK2=0xffc4da,CB_PKD=0xe2538f,CB_G=null;
+  var CB_F=0xeadfc9,CB_F2=0xfffaf0,CB_SH=0xbfae93,CB_PK=0xff8fb8,CB_PK2=0xffc4da,CB_PKD=0xe2538f,CB_G=null;
   function cbE(g,c,x,y,z,rx,ry,rz){if(!CB_G)CB_G=new THREE.SphereGeometry(1,18,14);var m=new THREE.Mesh(CB_G,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(rx,ry,rz);g.add(m);return m}
   function cbEar(g,s){
     var e=new THREE.Group();e.position.set(s*.25,3.1,-.03);e.rotation.set(-.1,0,-s*.14);g.add(e);
@@ -549,16 +549,17 @@ window.__bootA=function(){(function(){
     [-1,1].forEach(function(s){
       cbE(g,CB_F,s*.78,2.02,0,.28,.26,.28);                   // deltoide
       cbE(g,CB_F,s*.84,1.62,.03,.26,.3,.27);                  // bíceps
+      B(.42,.72,.44,CB_F,s*.78,1.32,0);                       // pelo cobrindo o antebraço (sem marrom aparecendo)
       cbE(g,CB_F,s*.8,1.3,.03,.23,.36,.23);                   // antebraço
       cbE(g,CB_F2,s*.78,1.0,.03,.25,.18,.27);                 // patinha
       B(.05,.025,.03,CB_SH,s*.78+.07,.98,.3);B(.05,.025,.03,CB_SH,s*.78-.07,.98,.3);
       cbE(g,CB_F,s*.3,2.2,-.02,.27,.15,.3);                   // trapézio
       cbE(g,CB_F,s*.52,1.55,0,.1,.5,.28);                     // dorsal (V)
-      cbE(g,CB_F2,s*.27,1.93,.27,.27,.22,.15);                // peitoral
+      cbE(g,CB_F2,s*.27,1.93,.28,.27,.22,.17);                // peitoral
       B(.5,.035,.05,CB_SH,s*.27,1.72,.33);
-      for(var r=0;r<3;r++)cbE(g,CB_F2,s*.135,1.58-r*.22,.31,.13,.1,.065) // tanquinho
+      for(var r=0;r<3;r++)cbE(g,CB_F2,s*.135,1.58-r*.22,.31,.13,.1,.08) // tanquinho
     });
-    B(.03,.72,.03,CB_SH,0,1.37,.325);B(.5,.022,.03,CB_SH,0,1.47,.325);B(.5,.022,.03,CB_SH,0,1.25,.325);B(.5,.022,.03,CB_SH,0,1.03+.0,.325);
+    B(.03,.72,.03,CB_SH,0,1.37,.325);B(.5,.022,.03,CB_SH,0,1.47,.325);B(.5,.022,.03,CB_SH,0,1.25,.325);
     cbE(g,CB_F2,0,2.17,.3,.28,.12,.14)                        // pelo do peito
   }
   function cbPants(g){
