@@ -3957,22 +3957,24 @@ window.ACC={
   send:send,
   lan:lanUI,
   addFriend:function(id,cb){
-    id=String(id).trim();
+    id=String(id).replace(/\D/g,'');   // lê só o número do ID
     if(!/^\d{4,}$/.test(id))return cb('ID inválido');
     if(!acc||id===acc.id)return cb('Esse é o seu ID');
     if(fmap[id])return cb('Você já tem '+fmap[id].n+' na lista');
-    if(!window.Peer)return cb('Sem internet: não deu para carregar o multijogador');
+    addF(id,id);   // já entra na sua lista na hora; o pedido vai direto para quem tem esse ID
+    cb('📨 ID '+id+' adicionado. Enviando o pedido…');
+    if(!window.Peer){try{bgPeer()}catch(e){}return}
     adding[id]=1;
     waitPeer(function(up){
-      if(!up){delete adding[id];addF(id,id);try{reconn()}catch(e){}return cb('⏳ Sem conexão com o servidor agora. Adicionei o ID '+id+' na sua lista e ele conecta sozinho quando a conexão voltar.')}
+      if(!up){delete adding[id];try{reconn()}catch(e){}return cb('⏳ Sem conexão com o servidor agora. O pedido é enviado sozinho quando a conexão voltar.')}
       var n=0,w=0;
       function good(){var t=0,iv=setInterval(function(){
-        if(fmap[id]||++t>25){clearInterval(iv);delete adding[id];var f=fmap[id]||addF(id,id);f.on=true;refresh();cb('✅ '+f.n+' adicionado')}
+        var f=fmap[id];if(!f)return clearInterval(iv);
+        if(f.n!==id||++t>25){clearInterval(iv);delete adding[id];f.on=true;refresh();cb('✅ '+(f.n===id?'ID '+id:f.n)+' recebeu seu pedido e foi adicionado')}
       },120)}
-      function fail(){delete adding[id];
-        if(unavail[id]&&Date.now()-unavail[id]<40000){addF(id,id);return cb('⏳ O ID '+id+' está offline agora. Adicionei na sua lista e ele conecta sozinho quando abrir o jogo. Se o ID estiver errado, toque no ✕ para remover.')}
-        cb('Não conectou com o ID '+id+' ('+(errById[id]||'sem resposta')+'). Confira se é o ID do perfil do outro aparelho, se o jogo está aberto lá (sem VPN/DNS privado) e tente de novo.')}
+      function fail(){delete adding[id];cb('⏳ O ID '+id+' está offline agora. O pedido chega sozinho quando essa pessoa abrir o jogo. Se o ID estiver errado, toque no ✕ para remover.')}
       (function go(){
+        if(!fmap[id])return delete adding[id];
         if(conns[id]&&conns[id].open)return good();
         if(busy[id]){if(++w>60)return fail();return setTimeout(go,500)}
         connect(id,function(r){if(r)return good();if(++n<4)return setTimeout(go,1800);fail()});
