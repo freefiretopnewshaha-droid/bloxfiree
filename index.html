@@ -100,7 +100,7 @@ body.co .menu,body.co .squad,body.co .go,body.co .slots,body.co .hint,body.co .b
 .matt{display:flex;align-items:center;gap:10px;background:#26395f;border:2px solid var(--yellow);border-radius:8px;padding:8px}
 .matt img{width:70px;height:88px;object-fit:contain}
 .admb{background:#0008;color:#ffd24a;border:1px solid #ffd24a77;border-radius:4px;font-size:9px;font-weight:900;padding:2px 5px;cursor:pointer;letter-spacing:.5px}
-.music{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);display:flex;gap:6px}
+.music{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 42px);display:flex;gap:6px}
 .mbtn{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer}
 @media (max-width:560px){.menu{width:118px}.btn{font-size:11px;padding:8px}.squad{width:130px}.decolar{font-size:16px;padding:10px 16px}}
 .pg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;align-content:start;overflow:auto}
@@ -2774,7 +2774,7 @@ function melShow(a,dt){var want=(a.cw<0&&a.mel&&!a.dead)?a.mel:0,h=a.g&&(a.g.han
  if(MK!==want||(MH&&MH.parent!==h)){if(MH&&MH.parent)MH.parent.remove(MH);MH=null;MK=want;if(want){MH=mkMel(want,1.5);h.add(MH)}}
  if(MH){a.sw=Math.max(0,(a.sw||0)-dt*4);MH.rotation.set(1.2+(a.sw>0?Math.sin((1-a.sw)*PI)*1.6:0),0,0)}}
 function mdmg(b,d,a,n){if(window.__brHostId&&a.p&&!b.fid&&b.bi>=1){try{window.__netSend(window.__brHostId,{t:'brH',i:b.bi,d:Math.round(d),hd:0,w:-1,mn:n})}catch(e){}}else dmg(b,d,a,{n:n})}
-function los(a,tx,ty,tz){var ox=a.x,oy=a.y+1.4,oz=a.z,dx=tx-ox,dy=ty-oy,dz=tz-oz,L=Math.hypot(dx,dy,dz)||1,n=Math.ceil(L/1.5);for(var i=1;i<n;i++){var u=i/n,x=ox+dx*u,y=oy+dy*u,z=oz+dz*u;if(wallAt(x,z,0,y)||gnd(x,z)>y+.15)return false}return true}
+function los(a,tx,ty,tz){var ox=a.x,oy=a.y+1.4,oz=a.z,dx=tx-ox,dy=ty-oy,dz=tz-oz,L=Math.hypot(dx,dy,dz)||1,n=Math.ceil(L/.4);for(var i=1;i<n;i++){var u=i/n,x=ox+dx*u,y=oy+dy*u,z=oz+dz*u;if(wallAt(x,z,.12,y)||gnd(x,z)>y+.15)return false}return true}
 function stick(a,dt,wp){if(!cam||!wp)return;var c=cam.position,best=null,bc=aim?.955:.97;
  A.forEach(function(b){if(b===a||b.st!=='ground'||b.team===a.team)return;var vx=b.x-c.x,vy=b.y+1.3-c.y,vz=b.z-c.z,l=Math.hypot(vx,vy,vz);if(l>Math.min(wp.g,55)||l<1.5)return;var f=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)],co=(vx*f[0]+vy*f[1]+vz*f[2])/l;if(co>bc&&los(a,b.x,b.y+1.3,b.z)){bc=co;best={b:b,vx:vx,vy:vy,vz:vz,l:l}}});
  if(!best)return;var b=best.b,ex=b.x-a.x,ey=b.y+1.3-a.y-1.4,ez=b.z-a.z,el=Math.hypot(ex,ey,ez)||1;
@@ -2787,7 +2787,7 @@ function dualUi(a){var b=$('bDV'),ok=dualOk(a)&&!a.dead&&a.st==='ground';if(!b){
 
 function punch(a){var best=null,bd=(MEL[a.mel|0]||{rg:2.6}).rg,fx=Math.sin(cy),fz=Math.cos(cy);A.forEach(function(b){if(b===a||b.st!=='ground')return;var dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>bd)return;if(d>.9&&(dx*fx+dz*fz)/d<.35)return;bd=d;best=b});var ML=MEL[a.mel|0];a.cd=ML?ML.cd:.45;a.sw=1;if(best){mdmg(best,ML?ML.d:18,a,ML?ML.n:'Soco');thump(.35,200,.12);var m=$('mhm');if(m){m.style.opacity=1;setTimeout(function(){m.style.opacity=0},120)}}else thump(.12,120,.08)}
 function trace(a,b,c,d,e,f){var t=tracers.find(function(q){return q.l<=0});if(!t){var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(6,3));t={m:new T.Line(g,new T.LineBasicMaterial({color:0xffe08a})),l:0};scene.add(t.m);tracers.push(t)}var p=t.m.geometry.attributes.position;p.setXYZ(0,a,b,c);p.setXYZ(1,d,e,f);p.needsUpdate=true;t.m.visible=true;t.l=.07}
-function hit(a,ox,oy,oz,dx,dy,dz,rg){var ws=rg;for(var s=1;s<rg;s+=1){if(wallAt(ox+dx*s,oz+dz*s,0,oy+dy*s)){ws=s;break}}
+function hit(a,ox,oy,oz,dx,dy,dz,rg){var ws=rg;for(var s=.3;s<rg;s+=.3){if(wallAt(ox+dx*s,oz+dz*s,.12,oy+dy*s)){ws=s;break}}
  var best=null,bt=ws,dh=Math.hypot(dx,dz)||1e-6;for(var i=0;i<A.length;i++){var b=A[i];if(b===a||b.st==='dead'||b.st==='plane')continue;var s2=((b.x-ox)*dx+(b.z-oz)*dz)/(dh*dh);if(s2<0||s2>bt)continue;var px=ox+dx*s2,pz=oz+dz*s2;if((b.x-px)*(b.x-px)+(b.z-pz)*(b.z-pz)<.36){var y=oy+dy*s2;if(y>b.y-.1&&y<b.y+1.95){best=b;bt=s2}}}
  return{b:best,s:bt}}
 function fire(a,ox,oy,oz,dx,dy,dz){var w=WP[a.w[a.cw].i],n=w.t==='g'?6:1,sp=(w.s+(a.p?0:.012))*(a.p&&aim?(w.t==='n'?.15:.45):1)*((a.w[a.cw].ac&1)?.7:1);var sup=(a.w[a.cw].ac&2)?1:0;a.rc=1;if(!sup)a.shot=tick;if(sup)noise(.04,.05,900,'lowpass');else sndShot(a,w.t);if(a.p)cp=Math.min(.55,cp+(w.t==='n'||w.t==='g'?.012:.003));
@@ -2822,12 +2822,13 @@ function near(a,rg,wp){var b=null,bd=rg*rg;for(var i=0;i<LT.length;i++){var it=L
 function take(a,it){it.t=1;it.g.visible=false;if(it.w<=-21){if(a.p){var nm2=-it.w-20;a.mel=nm2;a.cw=-1;a.rl=0;setAim(0);msg('⚔️ '+MEL[nm2].n+' no lugar do soco')}return}
  if(it.w<0){if(!a.p){if(it.w===-4){a.vest=it.lv;a.vp=VHP[it.lv]}else if(it.w===-5){a.helm=it.lv;a.hpt=HHP[it.lv]}else a.hp=Math.min(200,a.hp+100)}else if(xtake(a,it))return;else if(it.w===-3){var AM={p:24,s:40,a:40,l:60,g:8,n:5};for(var q in AM)a.am[q]+=AM[q];msg('🔫 Munição +')}else if(it.w===-1){a.med++;msg('🩹 Kit médico +1')}else{a.gel++;msg('🧊 Parede de gelo +1')}return}var n={i:it.w,m:WP[it.w].m};if(!a.w[0])a.w[0]=n,a.cw=0;else if(!a.w[1])a.w[1]=n,a.cw=a.p?a.cw:1;else if(a.p){if(a.cw<0)a.cw=0;var o=a.w[a.cw];loot(o.i,a.x,a.y+.7,a.z,null);a.w[a.cw]=n}else if(score(n)>score(a.w[a.cw]))a.w[a.cw]=n;a.rl=0}
 function seek(a){var b=null,bd=2025;for(var i=0;i<A.length;i++){var c=A[i];if(c===a||c.st!=='ground'||c.team===a.team)continue;var dx=c.x-a.x,dz=c.z-a.z,d=dx*dx+dz*dz;if(d<bd){var dy=c.y+1.2-a.y-1.4,l=Math.sqrt(d+dy*dy)||1;if(!smokeBetween(a,c)&&hit(a,a.x,a.y+1.4,a.z,dx/l,dy/l,dz/l,l+1).b===c){bd=d;b=c}}}return b}
+function botSee(a,t){if((a.vt||0)>tick&&a.vo===t)return a.vk;var dx=t.x-a.x,dz=t.z-a.z,dy=t.y+1.2-a.y-1.4,l=Math.sqrt(dx*dx+dz*dz+dy*dy)||1,ok=los(a,t.x,t.y+1.2,t.z)&&hit(a,a.x,a.y+1.4,a.z,dx/l,dy/l,dz/l,l+1).b===t;a.vt=tick+.12;a.vo=t;a.vk=ok;return ok}
 function bot(a,dt){if(HT.length&&a.st==='ground'){var hh=null;for(var q=0;q<HT.length;q++){var c=HT[q];if(!c.pk&&c.o.team===a.team&&c.o!==a&&(!c.go||c.go===a||c.go.st!=='ground')){hh=c;break}}if(hh){hh.go=a;var hx=hh.x-a.x,hz=hh.z-a.z,hd=Math.hypot(hx,hz)||1,hs=6.2*dt;if(hd>1.2){a.yaw=Math.atan2(hx,hz);a.tg=null;var mm=mv(a,hx/hd*hs,hz/hd*hs);if(mm<hs*.3){a.hs=(a.hs||0)+dt;if(a.hs>.5){mv(a,hz/hd*hs,-hx/hd*hs);if(a.hs>1.2)a.hs=0}}else a.hs=0}return}}
  if(a.st==='ground'&&!a.w[0]&&!a.w[1]){a.nw=(a.nw||0)+dt;if(a.nw>25){var gi=[4,5,6,11,12,13,14][Math.floor(R2()*7)];a.w[0]={i:gi,m:WP[gi].m};a.cw=0}}
  if(ZS&&a.st==='ground'&&Math.hypot(a.x-ZS.cx,a.z-ZS.cz)>ZS.r*.88&&(a.zp||0)<tick){a.zp=tick+2;for(var zq=0;zq<8;zq++){var zx=ZS.cx+(R2()-.5)*ZS.r,zz=ZS.cz+(R2()-.5)*ZS.r;if(ok(zx,zz)&&zIn(zx,zz)){setPath(a,zx,zz);a.tg=null;break}}}
  a.tt-=dt;if(a.tt<=0){a.tt=.4+R2()*.2;var old=a.tg;a.tg=seek(a);if(a.tg&&a.tg!==old)a.cd=Math.max(a.cd,.8)}a.wt-=dt;a.cd-=dt;if(a.rl>0){a.rl-=dt;if(a.rl<=0&&a.w[a.cw])a.w[a.cw].m=WP[a.w[a.cw].i].m}
  var w=a.w[a.cw],tg=a.tg,sp=4.6*dt,dx,dz,d;
- if(tg&&tg.st==='ground'&&tg.hp>0&&!smokeBetween(a,tg)){dx=tg.x-a.x;dz=tg.z-a.z;d=Math.hypot(dx,dz)||1;botThrow(a,tg,d,dt);a.yaw=Math.atan2(dx,dz);
+ if(tg&&tg.st==='ground'&&tg.hp>0&&!smokeBetween(a,tg)&&botSee(a,tg)){dx=tg.x-a.x;dz=tg.z-a.z;d=Math.hypot(dx,dz)||1;botThrow(a,tg,d,dt);a.yaw=Math.atan2(dx,dz);
   if(w){var rg=WP[w.i].g;if(d>rg*.5)a.mvd=mv(a,dx/d*sp,dz/d*sp);else{var s=Math.sin(tick*.8+a.ja)>0?1:-1;a.mvd=mv(a,dz/d*sp*s*.7,-dx/d*sp*s*.7)}
    if(a.cd<=0&&a.rl<=0&&d<rg*.9){if(w.m<=0){a.rl=RLT[WP[w.i].t]}else{w.m--;a.cd=(1/WP[w.i].r)*(1.8+R2());fire(a,a.x,a.y+1.4,a.z,dx/d,(tg.y+1.2-a.y-1.4)/d,dz/d)}}}
   else{a.mvd=mv(a,-dx/d*sp,-dz/d*sp)}return}
@@ -3681,7 +3682,7 @@ function claim0(id,cb){
   p.on('open',function(){end(null)});
   p.on('error',function(e){end((e&&e.type)||'erro')});
 }
-var lastErr='',errById={},unavail={};
+var lastErr='',errById={},unavail={},idTry=0;
 function attach(p){
   peer=p;
   p.on('connection',setup);
@@ -3701,13 +3702,17 @@ function retry0(){
   var cid=acc.id,pv=acc.prov&&!acc.owner;
   if(pv)cid=(acc.pn||0)>60?rid():String(1002+(acc.pn||0));   // provisório (ficou offline): ao voltar a internet, procura 1002, 1003...
   claim(cid,function(r,p){rtb=0;
-    if(!r){
+    if(!r){idTry=0;
       if(pv)acc.id=cid;
       if(acc.prov){delete acc.prov;delete acc.pn;jset('bf_acc',acc);if(window.__ACC&&String(window.__ACC.id)!==acc.id){location.reload();return}}
       attach(p);return;
     }
     if(r==='unavailable-id'&&pv){acc.pn=(acc.pn||0)+1;jset('bf_acc',acc);return retry0()}
-    if(r==='unavailable-id')note('⚠ O ID '+cid+' já está aberto em outro aparelho. Só um aparelho por ID: feche o jogo no outro (ou entre com outro ID) para ficar online.');
+    if(r==='unavailable-id'){   // quase sempre é sessão "fantasma" da própria conta (recarregou/fechou): o servidor libera sozinho em ~1 min
+      idTry++;
+      if(idTry===12)note('⚠ O ID '+cid+' continua registrado em outro lugar. Se tiver o jogo aberto em outro aparelho/aba, feche-o. Seguimos tentando…');
+      return setTimeout(retry,idTry<12?4000:15000);
+    }
     setTimeout(retry,6000);
   });
 }
@@ -3759,7 +3764,7 @@ setInterval(function(){   // batimento: evita a conexão "sumir" por ficar parad
 },5000);
 setInterval(function(){if(acc&&acc.id===OWN)Object.keys(conns).forEach(function(i){if(conns[i]&&conns[i].open)sendV(conns[i])})},10000);   // dono reenvia o V a quem estiver online
 var rtb=0,bgb=0;
-function retry(){if(rtb)return;rtb=1;setTimeout(function(){rtb=0},25000);retry0()}
+function retry(){if(rtb)return;rtb=1;setTimeout(function(){rtb=0},idTry>0?3000:25000);retry0()}
 function bgPeer(){
   if(bgb)return;if(window.Peer){retry();return}
   bgb=1;pl=0;loadPeer();
@@ -3944,7 +3949,7 @@ window.ACC={
     if(!window.Peer)return cb('Sem internet: não deu para carregar o multijogador');
     adding[id]=1;
     waitPeer(function(up){
-      if(!up){delete adding[id];return cb('Sem conexão com o servidor de jogadores. Verifique a internet e tente de novo.')}
+      if(!up){delete adding[id];addF(id,id);try{reconn()}catch(e){}return cb('⏳ Sem conexão com o servidor agora. Adicionei o ID '+id+' na sua lista e ele conecta sozinho quando a conexão voltar.')}
       var n=0,w=0;
       function good(){var t=0,iv=setInterval(function(){
         if(fmap[id]||++t>25){clearInterval(iv);delete adding[id];var f=fmap[id]||addF(id,id);f.on=true;refresh();cb('✅ '+f.n+' adicionado')}
