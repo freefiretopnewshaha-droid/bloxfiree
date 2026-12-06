@@ -197,6 +197,7 @@ html.nocur,html.nocur *,body.nocur,body.nocur *,body.nocur *::before,body.nocur 
 
 <div class="ui squad">
   <div class="team" id="team" style="display:none">👥 EQUIPE 0/3</div>
+  <button class="btn" id="leaveGrp" style="display:none;background:#8b1e2b;border-left-color:#ff5a5a;text-align:center">🚪 SAIR DO GRUPO</button>
 </div>
 
 <div class="ui music"><button class="mbtn" id="mus">🎵 Música: off</button></div>
@@ -878,7 +879,7 @@ window.__bootA=function(){(function(){
     });
   })();
   // BR usa pontos; CS usa estrelas (mesma escala ÷100: 1000 pts = 10★)
-  var brPts=1000,csStars=10,csWinC=0,CS_WINS=3; // CS: precisa de CS_WINS vitórias para ganhar 1 estrela
+  var brPts=1000,csStars=10,csWinC=0,CS_WINS=1; // CS: precisa de CS_WINS vitórias para ganhar 1 estrela
 
   // ===== TEMPORADAS: a 1ª começou em 01/12/2026 e cada uma dura 2 meses (01/12, 01/02, 01/04, 01/06, 01/08, 01/10...) =====
   // Na virada: patente de BR e CS volta para Bronze. As medalhas do Mestre ficam guardadas para sempre (1 por temporada em que chegou a Mestre).
@@ -2161,7 +2162,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       else if(g){g.visible=false}
     }
     layoutMates();
-    teamEl.textContent='\ud83d\udc65 EQUIPE '+cnt+'/'+c.n;teamEl.style.display=c.n?'':'none';
+    teamEl.textContent='\ud83d\udc65 EQUIPE '+cnt+'/'+c.n;teamEl.style.display=c.n?'':'none';var lg=document.getElementById('leaveGrp');if(lg)lg.style.display=cnt?'':'none';
   }
   slotsEl.addEventListener('click',function(e){
     if(e.target.closest('.sl[data-me]')){openMe();return}
@@ -2187,6 +2188,8 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     ask.innerHTML=h;
   }
   window.__df=drawFriends;
+  function leaveGroup(){var any=false;mates.forEach(function(f,i){if(f){any=true;try{if(window.ACC&&ACC.leave)ACC.leave(f)}catch(e){}mates[i]=null}});window.__leader=null;if(any){render();say('Você saiu do grupo')}}
+  (function(){var lb=document.getElementById('leaveGrp');if(lb)lb.addEventListener('click',leaveGroup)})();
   window.__openFr=function(){inviteIdx=-1;drawFriends(false);ask.style.display='flex'};
   (function(){var fb=document.getElementById('frBtn');if(fb)fb.addEventListener('click',function(){window.__openFr()})})();
   window.__team={re:function(){for(var j=0;j<3;j++){var g=mateG[j];if(g&&g.userData.f&&(g.userData.f.k!==g.userData.k||JSON.stringify(g.userData.f.e||[])!==g.userData.e)){scene.remove(g);mateG[j]=null}}render()},
