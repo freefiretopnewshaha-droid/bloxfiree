@@ -448,7 +448,7 @@ window.__bootA=function(){(function(){
   // botões
   var toast=document.getElementById('toast'),tt;
   function say(s,ms){toast.textContent=s;toast.style.display='block';clearTimeout(tt);tt=setTimeout(function(){toast.style.display='none'},ms||1400)}
-  document.getElementById('infoBtn').addEventListener('click',function(){say('🍥 Parceria do Naruto chegando em 30 de dezembro!\n— assinado Julio tech',4500)});
+  document.getElementById('infoBtn').addEventListener('click',function(){say('🍥 Parceria do Naruto chegando dia 10 de dezembro!\n— assinado Julio tech',4500)});
   document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){say(b.getAttribute('data-t')+' (em breve)')})});
   var modes=['BR RANQUEADO','CS RANQUEADO'],mi=0,myName=(window.__ACC&&__ACC.name)||'Mobile_FF';
   var cfg={'BR RANQUEADO':{n:3,dx:[-24,24,38]},'CS RANQUEADO':{n:3,dx:[-24,24,38]}},mates=[],editing=-1;
@@ -848,7 +848,7 @@ window.__bootA=function(){(function(){
   //   escreva o nome curto dele (campo s) na lista abaixo. Ex.: var TK_OFF=['Natal','Presente'];
   // O token some da loja e ninguém mais consegue ganhar a skin por ele, mas a skin continua registrada
   // (registerSkin) e salva no Cofre de quem já tinha. NÃO apague o registerSkin/definição da skin.
-  var TK_OFF=[];
+  var TK_OFF=['Noel de Gelo','Angelical'];
   function TKL(){return TK.filter(function(t){return TK_OFF.indexOf(t.s)<0})}
   function drawRoyale(){
     if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
@@ -1236,13 +1236,13 @@ window.__bootA=function(){(function(){
   });
   function openMe(){likesPull(myId);pfRen=false;pfWho=null;pfTab=mi;openPanel(perfilEl);drawPerfil()}
   document.querySelector('.prof').addEventListener('click',openMe);
-  // eventos: Natal até 30/12
+  // eventos: Natal até 10/12
   var EMO=[{e:'🎅',n:'Ho Ho Ho'},{e:'⛄',n:'Boneco de Neve'},{e:'🎄',n:'Árvore Dançante'},{e:'🎁',n:'Presente Surpresa'},{e:'🦌',n:'Rena Saltitante'},{e:'🔔',n:'Sinos de Natal'},{e:'🍪',n:'Biscoito de Gengibre'},{e:'❄️',n:'Chuva de Neve'}];
   function evInfo(){
     var n=new Date(),m=n.getMonth(),d=n.getDate();
-    if(m===11&&d<=30){var f=30-d;return 'Até dia 30 de dezembro · '+(f>0?'faltam '+f+(f>1?' dias':' dia'):'último dia!')}
+    if(m===11&&d<=10){var f=10-d;return 'Até dia 10 de dezembro · '+(f>0?'faltam '+f+(f>1?' dias':' dia'):'último dia!')}
     if(m===11)return 'Evento encerrado';
-    return 'Até dia 30 de dezembro';
+    return 'Até dia 10 de dezembro';
   }
   function drawEv(){
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">EVENTOS</div><button class="mbtn" id="evx">✕ Fechar</button></div><div class="pfsc">';
