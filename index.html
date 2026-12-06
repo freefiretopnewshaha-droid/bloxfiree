@@ -181,7 +181,7 @@ html.nocur,html.nocur *,body.nocur,body.nocur *,body.nocur *::before,body.nocur 
     <div class="prof"><div class="ffsq"><span class="fft">FF</span><svg class="vbadge" viewBox="0 0 100 100" aria-label="Verificado"><defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0a010"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1c08"/><stop offset="1" stop-color="#d4501a"/></linearGradient><linearGradient id="shg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="hx"><polygon points="50,6 90,28 90,72 50,94 10,72 10,28"/></clipPath></defs><polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="url(#gd)"/><polygon points="50,15 82,33 82,67 50,85 18,67 18,33" fill="url(#rd)"/><polygon points="32,32 45,32 50,58 55,32 68,32 56,70 44,70" fill="url(#gd)"/><g clip-path="url(#hx)"><g transform="skewX(-20)"><rect class="shine" x="-40" y="0" width="22" height="100" fill="url(#shg)"/></g></g></svg><i id="vsqimg" class="vbadge vk" style="display:none"></i></div><div style="display:flex;flex-direction:column;line-height:1.25"><span id="pname">Mobile_FF</span><small style="opacity:.85;font-weight:700;font-size:10px">LV <b id="lvn">1</b> | ID <span id="pid"></span></small></div></div>
     <div class="chip" id="coin">🪙 0</div><div class="chip" id="dia">💎 0</div>
   </div>
-  <div style="display:flex;align-items:center;gap:12px"><button class="admb" id="admBtn" style="display:none">ADM</button><button class="mailb" id="cfgBtn" aria-label="Configuração">⚙</button><button class="mailb" id="mailBtn" aria-label="Correio">✉<b id="mailN">1</b></button><div class="logo">BLOXFIRE</div></div>
+  <div style="display:flex;align-items:center;gap:12px"><button class="admb" id="admBtn" style="display:none">ADM</button><button class="mailb" id="frBtn" aria-label="Amigos">👥</button><button class="mailb" id="cfgBtn" aria-label="Configuração">⚙</button><button class="mailb" id="mailBtn" aria-label="Correio">✉<b id="mailN">1</b></button><div class="logo">BLOXFIRE</div></div>
 </div>
 
 <div class="ui menu">
@@ -2181,6 +2181,8 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     ask.innerHTML=h;
   }
   window.__df=drawFriends;
+  window.__openFr=function(){inviteIdx=-1;drawFriends(false);ask.style.display='flex'};
+  (function(){var fb=document.getElementById('frBtn');if(fb)fb.addEventListener('click',function(){window.__openFr()})})();
   window.__team={re:function(){for(var j=0;j<3;j++){var g=mateG[j];if(g&&g.userData.f&&(g.userData.f.k!==g.userData.k||JSON.stringify(g.userData.f.e||[])!==g.userData.e)){scene.remove(g);mateG[j]=null}}render()},
     join:function(f){if(mates.indexOf(f)>-1)return true;for(var t=0;t<2;t++){var n=(cfg[modes[mi]]||{n:0}).n;for(var i=0;i<n;i++)if(!mates[i]){mates[i]=f;render();return true}if(t===0){if(mi===1)csSi=2;else si=2;applyMode()}}return false},
     drop:function(f){var ch=false;for(var i=0;i<mates.length;i++)if(mates[i]===f){mates[i]=null;ch=true}if(ch){render();say(f.n+' saiu da equipe')}}
@@ -2194,7 +2196,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     var xx=t.getAttribute&&t.getAttribute('data-x');if(xx&&window.ACC&&ACC.removeFriend){ACC.removeFriend(xx);drawFriends(false);return}
     var kk=t.getAttribute&&t.getAttribute('data-k');
     if(kk!==null&&kk!==undefined){var f=friends[+kk],ix=inviteIdx;ask.style.display='none';
-      var put=function(){if(!mates[ix])mates[ix]=f;else window.__team.join(f);render();say(f.n+' entrou na equipe')};
+      var put=function(){var nn=(cfg[modes[mi]]||{n:0}).n;if(ix>=0&&ix<nn&&!mates[ix])mates[ix]=f;else if(!window.__team.join(f)){say('Equipe cheia');return}render();say(f.n+' entrou na equipe')};
       if(window.ACC&&ACC.invite){say('Convite enviado para '+f.n);ACC.invite(f,function(ok,why){if(ok)put();else say(why||(f.n+' recusou'))})}else put();return}
     var row=!t.closest('button,input')&&t.closest('[data-pf]');if(row)openPlayer(friends[+row.getAttribute('data-pf')]);
   });
@@ -2230,7 +2232,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       },
       iceGun:function(list){if(list)return withEq(list,function(){return window.FFG.iceGun()});var it=eqOf('gelo');if(!it)return null;var g=new THREE.Group();it.deco(g);return g},
       pts:function(n){rkCheckSeason();var a=rankIdx(brPts,false);brPts+=n;rkMedal(0);rkSave();render();if(rankIdx(brPts,false)>a)setTimeout(function(){say('🏆 Subiu para '+rankOf(0).r.n+'!')},300);return{t:brPts,r:rankOf(0).r.n}},wall:function(){var it=eqOf('parede')||WALL,g=new THREE.Group();it.deco(g);return g},name:function(){return myName},ver:function(){return kOf(myId)},VN:VN,VNK:VNK,vk:normK,done:function(w){terminouPartida(w);if(w)booyah('br')},sz:function(){return si},szSet:function(i){mi=0;si=Math.max(0,Math.min(2,i|0));try{applyMode()}catch(e){}},team:function(){return mates.filter(Boolean).slice(0,3).map(function(f){return{id:f.id,n:f.n,k:f.k,e:(f.e||[]).slice(0,80),v:kOf(f.id)}})},busy:function(){var m=document.getElementById('mt');return !!m&&m.style.display==='block'},csDone:function(w){terminouPartida(w);if(w){addRank(1);booyah('cs');render()}var o=rankOf(1);return o.r.n+' · '+valTxt(o.v,true)},look:function(){var c={t:0xffffff,p:0x2f5aa8,h:0,s:lookOf().s,g:lookOf().g};try{items.concat(typeof SANTA!=='undefined'?SANTA:[]).forEach(function(it){if(eq[it.id]&&it.col){if(it.col.t!=null)c.t=it.col.t;if(it.col.p!=null)c.p=it.col.p;if(it.col.h!=null)c.h=it.col.h}})}catch(e){}return c}};
-    document.getElementById('go').addEventListener('click',function(){if(window.__isGuest&&__isGuest()){say('Só o líder do squad pode decolar. Aguarde ele iniciar.');return}if(mi===1){if(window.startCS){if(window.__mmFind&&window.FFG&&FFG.team&&FFG.team().length===0)window.__mmFind(function(){window.startCS()});else window.startCS()}return}if(mi===0&&window.__brFind&&window.FFG&&FFG.team&&FFG.team().length===0){window.__brFind(FFG.sz(),function(){if(window.startMatch&&!(window.__isGuest&&__isGuest()))window.startMatch()});return}if(window.startMatch)window.startMatch()});
+    document.getElementById('go').addEventListener('click',function(){if(window.__isGuest&&__isGuest()){say('Só o líder do squad pode decolar. Aguarde ele iniciar.');return}if(mi===1){if(window.startCS){if(csSi===0&&window.__mmFind&&window.FFG&&FFG.team&&FFG.team().length===0)window.__mmFind(function(){window.startCS()});else window.startCS()}return}if(mi===0&&si===0&&window.__brFind&&window.FFG&&FFG.team&&FFG.team().length===0){window.__brFind(FFG.sz(),function(){if(window.startMatch&&!(window.__isGuest&&__isGuest()))window.startMatch()});return}if(window.startMatch)window.startMatch()});
     // ===== SALVAMENTO DA CONTA: skins, equipados, diamantes, moedas, passe, missões, correio, LV =====
     (function(){
       var KEY='bf_save_'+((window.__ACC&&__ACC.sk)||myId),base={};
@@ -3660,7 +3662,7 @@ function drop(c,id){
   if(conns[id]!==c)return;
   delete conns[id];
   if(window.__csDrop)__csDrop(id);
-  var f=fmap[id];if(f){f.on=false;if(window.__team)__team.drop(f);refresh()}
+  var f=fmap[id];if(f){if(Date.now()-(f.pres||0)>75000)f.on=false;if(window.__team)__team.drop(f);refresh()}
   if(pend[id]){var cb=pend[id];delete pend[id];cb(false,'Conexão perdida')}
 }
 function onMsg(c,id,m){
@@ -4158,11 +4160,12 @@ function prStart(){
   if(prEs){try{prEs.close()}catch(e){}}
   prId=acc.id;
   try{prEs=new EventSource(NTF+prTopic(acc.id)+'/sse?since=2m')}catch(e){prId=null;return}
+  prEs.onerror=function(){try{if(prEs&&prEs.readyState===2){prEs.close();prId=null}}catch(e){}};
   prEs.onmessage=function(ev){
     try{
       var d=JSON.parse(ev.data);if(!d||d.event!=='message')return;
       var m=JSON.parse(d.message);if(!m||m.t!=='pr')return;
-      var id=String(m.from),f=fmap[id];if(!f||Math.abs(Date.now()-(+m.k||0))>90000)return;
+      var id=String(m.from),f=fmap[id];if(!f||Math.abs(Date.now()-(+m.k||0))>600000)return;
       f.pres=Date.now();if(m.n&&f.n===id){f.n=String(m.n).slice(0,14);saveFr()}
       if(!f.on){f.on=true;refresh()}
       if(!(conns[id]&&conns[id].open)&&peer&&peer.open&&!busy[id]&&Date.now()-(f.ct||0)>12000){f.ct=Date.now();connect(id)}
@@ -4259,7 +4262,9 @@ window.__brFind=function(sz,go){
 setInterval(function(){if(window.__pause)return;Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.tmp&&Date.now()-f.tmp>90000&&!mmBusy&&!window.__pause&&!window.__brBusy&&window.ACC&&ACC.removeFriend)ACC.removeFriend(id)})},30000);
 function prBeat(){if(!acc)return;Object.keys(fmap).forEach(function(id,i){setTimeout(function(){try{fetch(NTF+prTopic(id),{method:'POST',body:JSON.stringify({t:'pr',from:acc.id,n:acc.name,k:Date.now()})}).catch(function(){})}catch(e){}},i*700)})}
 setInterval(prBeat,20000);setTimeout(prBeat,4000);
-setInterval(function(){Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.on&&!(conns[id]&&conns[id].open)&&Date.now()-(f.pres||0)>60000){f.on=false;refresh()}})},10000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){prId=null;try{prStart()}catch(e){}setTimeout(prBeat,500)}});
+window.addEventListener('online',function(){prId=null;setTimeout(prBeat,800)});
+setInterval(function(){Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.on&&!(conns[id]&&conns[id].open)&&Date.now()-(f.pres||0)>75000){f.on=false;refresh()}})},10000);
 setInterval(function(){Object.keys(fmap).forEach(function(id){var f=fmap[id];if(f&&f.n===id&&!(conns[id]&&conns[id].open)&&(rqc[id]=(rqc[id]||0)+1)<=8)mbReq(id)})},15000);
 var sv=jget('bf_acc',null);
 if(sv&&sv.id&&sv.name){if(sv.id==='1001'&&!sv.owner)askOwner(sv);else enter(sv,false)}else login();
