@@ -937,7 +937,7 @@ window.__bootA=function(){(function(){
   // (registerSkin) e salva no Cofre de quem já tinha. NÃO apague o registerSkin/definição da skin.
   var TK_OFF=['Noel de Gelo','Angelical','Biscoito','Mamãe Noel','Top Criminal'];
   function TKL(){return TK.filter(function(t){return TK_OFF.indexOf(t.s)<0})}
-  function drawRoyale(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.nrt){drawNrt(_T);return}drawRoyale0()}
+  function drawRoyale(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.ban){drawBan(_T);return}if(_T&&_T.nrt){drawNrt(_T);return}drawRoyale0()}
   function drawRoyale0(){
     if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
     TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
@@ -965,8 +965,8 @@ window.__bootA=function(){(function(){
   }
   lojaEl.addEventListener('click',function(e){if(e.target.closest('#lx'))closePanel()});
   royaleEl.addEventListener('click',function(e){
-    var t=e.target.closest('#lx,#lgo,#n1,#n5,[data-tk]');if(!t)return;
-    if(t.id==='lx')closePanel();else if(t.id==='lgo')spin();else if(t.id==='n1')nrtPlay(1);else if(t.id==='n5')nrtPlay(5);
+    var t=e.target.closest('#lx,#lgo,#n1,#n5,#b1,#b3,[data-tk]');if(!t)return;
+    if(t.id==='lx')closePanel();else if(t.id==='lgo')spin();else if(t.id==='n1')nrtPlay(1);else if(t.id==='n5')nrtPlay(5);else if(t.id==='b1')banPlay(1);else if(t.id==='b3')banPlay(3);
     else if(t.hasAttribute('data-tk')){if(!spinning){tok=+t.getAttribute('data-tk');cur=-1;ringMsg='';drawRoyale()}}
     
   });
@@ -1953,8 +1953,8 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     if(gamaS){q=(now-gamaS.t0)/1000;if(q>=9){gamaEnd()}else{var G=gamaS.G;G.position.x=hero.position.x;G.rotation.y=hero.rotation.y;
       hero.userData.gH=3.36*ez(q/.45);var e=ez(q/.6),c0=gamaS.c0;camera.position.y=c0.y+(3.7-c0.y)*e;camera.position.z=c0.z+(c0.z*2.2-c0.z)*e;window.__gamaStep(G,now/1000)}}
     if(gamaR){q=(now-gamaR.t0)/500;var r=ez(q);camera.position.y=gamaR.y+(gamaR.y0-gamaR.y)*r;camera.position.z=gamaR.z+(gamaR.z0-gamaR.z)*r;if(q>=1)gamaR=null}}
-  window.__actHero=function(){milFrame();gamaFrame()};
-  function emAct(m){if(m.ras)rasStart();else if(m.act==='mil')milStart();else if(m.act==='gama')gamaStart()}
+  window.__actHero=function(){milFrame();gamaFrame();if(window.__banFrame)window.__banFrame()};
+  function emAct(m){if(m.ras)rasStart();else if(m.act==='mil')milStart();else if(m.act==='gama')gamaStart();else if(m.act==='ban'&&window.__banStart)window.__banStart()}
   var rasS=null,rasHB=null;
   function rasStart(){if(rasS&&rasHB&&rasHB.parent)rasHB.parent.remove(rasHB);rasHB=window.__rasBall(1.1);rasHB.position.set(0,-1.6,0);armR.add(rasHB);rasS={t0:performance.now()};say('🌀 Rasengan!')}
   window.__rasHero=function(){if(!rasS)return;var q=(performance.now()-rasS.t0)/3600;
@@ -1967,7 +1967,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
   function emEq(){return EML.filter(function(m){return eq[m.id]&&items.indexOf(m)>=0})}
   function emToggle(it){if(eq[it.id]){eq[it.id]=false;say('Emote removido da roda')}else if(emEq().length>=6){say('A roda está cheia (máx. 6)');return}else{eq[it.id]=true;say(it.n+' equipado!')}
     if(cofreEl.style.display==='block')drawCofre()}
-  function emoteImg(it){var c=document.createElement('canvas');c.width=c.height=160;var x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,160);gr.addColorStop(0,'#3d5a8f');gr.addColorStop(1,'#1b2a4a');x.fillStyle=gr;x.fillRect(0,0,160,160);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+  function emoteImg(it){if(it.act==='ban'){try{return snap(window.__banBuild(),160,160,.12,-.3)}catch(e){}}var c=document.createElement('canvas');c.width=c.height=160;var x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,160);gr.addColorStop(0,'#3d5a8f');gr.addColorStop(1,'#1b2a4a');x.fillStyle=gr;x.fillRect(0,0,160,160);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
     if(it.e){x.font='80px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(it.e,80,66);x.font='bold 13px Arial';x.fillText(it.n,80,140)}
     else{x.font='900 26px Arial';var w=it.n.split(' '),ln=[],cur='';w.forEach(function(t){if(cur&&(cur+' '+t).length>9){ln.push(cur);cur=t}else cur=cur?cur+' '+t:t});ln.push(cur);ln.forEach(function(t,k){x.fillText(t,80,80+(k-(ln.length-1)/2)*32)})}
     return c.toDataURL('image/png')}
@@ -2013,7 +2013,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       L.forEach(function(m,i){var a=-Math.PI/2+i/L.length*2*Math.PI;h+='<button class="emb" data-i="'+i+'" style="left:'+(cx+Math.cos(a)*R-29)+'px;top:'+(cy+Math.sin(a)*R-29)+'px">'+emLbl(m)+'</button>'})}
     w.innerHTML=h;w._t=performance.now();w.onclick=function(e){if(performance.now()-w._t<500)return;var q=e.target.closest('.emb');if(q){emDo(L[+q.getAttribute('data-i')]);return}closeWheel()};document.body.appendChild(w)}
   window.__emRecv=function(f,id){var em=EML.filter(function(m){return m.id===id})[0],j=mates.indexOf(f),g=j>=0&&mateG[j];if(!em||!g||!g.visible)return;
-    if(em.ras)rasMate(g);else if(em.tf&&em.act!=='mil')fxPuff(g,1);
+    if(em.ras)rasMate(g);else if(em.act==='ban'&&window.__banMate)window.__banMate(g);else if(em.tf&&em.act!=='mil')fxPuff(g,1);
     var rot=document.body.classList.contains('rot'),W=rot?innerHeight:innerWidth,H=rot?innerWidth:innerHeight;camera.updateMatrixWorld();
     var p=new THREE.Vector3(g.position.x,4.2,0).project(camera),d=document.createElement('div');d.className='emfx';d.textContent=em.n;
     d.style.cssText='left:'+((p.x*.5+.5)*W)+'px;top:'+((-p.y*.5+.5)*H)+'px;font-size:15px;font-weight:900;background:#1b2a4aee;border:2px solid #ffc21a;padding:4px 12px;border-radius:12px;white-space:nowrap';
@@ -2436,7 +2436,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
   // ===== TOKEN ROYALE NARUTO (liberado a partir de 10/12/2026) =====
   // Prêmios na ordem: 1) Blusa da Akatsuki  2) Máscara do Óbito  3) Naruto (+ Banner Naruto + Modo Nove Caudas + Naruto de Capa)
   // Para mudar: NRT_OPEN (data), NRT_COST (💎 por tentativa), NRT_CHANCE (chance sem garantia por giro), NRT_NEED (giros garantidos: 1º prêmio 5, 2º 30, 3º 100; o contador zera a cada prêmio)
-  var NRT_OPEN=new Date(2026,11,10),NRT_COST=10,NRT_CHANCE=0.01,NRT_NEED=[5,30,100],nrtMsg='',nrtHl=-1;
+  var NRT_OPEN=new Date(2026,11,10),NRT_COST=10,NRT_CHANCE=0.04,NRT_NEED=[5,30,100],nrtMsg='',nrtHl=-1;
   var NRT_PR=[
     {id:'akt_top',sk:['akt_top'],n:'Blusa da Akatsuki'},
     {id:'ob_mask',sk:['ob_mask'],n:'Máscara do Óbito'},
@@ -2449,9 +2449,8 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
   function nrtSet(o){try{localStorage.setItem(nrtKey(),JSON.stringify(o))}catch(e){}}
   function nrtRoll(st){
     var left=NRT_PR.filter(function(p){return !nrtHas(p)});if(!left.length)return null;
-    var need=NRT_NEED[NRT_PR.indexOf(left[0])];
-    if((st.f||0)+1>=need||Math.random()<NRT_CHANCE){st.f=0;nrtGive(left[0]);return left[0]}
-    st.f=(st.f||0)+1;return false}
+    var won=[];left.forEach(function(p){if(Math.random()<NRT_CHANCE){nrtGive(p);won.push(p)}});
+    return won}
   function nrtHlDraw(){var e=royaleEl.querySelectorAll('.nrp');for(var i=0;i<e.length;i++)e[i].style.borderColor=(i===nrtHl)?'#ffc21a':'#3b527f'}
   function nrtPlay(n){
     if(spinning||!nrtOpen())return;
@@ -2466,10 +2465,10 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       if(k<12)return;
       clearInterval(iv);
       var won=[],done=0;
-      for(var i=0;i<n;i++){var r=nrtRoll(st);if(r===null)break;done++;if(r)won.push(r)}
+      for(var i=0;i<n;i++){var r=nrtRoll(st);if(r===null)break;done++;r.forEach(function(w){won.push(w)})}
       if(!free&&done<n)setDia(diamonds+(n-done)*NRT_COST); // devolve tentativas que sobraram
       nrtSet(st);nrtHl=-1;spinning=false;
-      nrtMsg=won.length?('🍥 Você ganhou: '+won.map(function(w){return w.n}).join(' + ')+'! Está no seu COFRE.'):'Nenhum prêmio desta vez. Tente de novo!';
+      nrtMsg=won.length?('🍥 Você ganhou: '+won.map(function(w){return w.n}).join(' + ')+'! Está no seu COFRE.'):'😕 Poxa, você não ganhou. Tente de novo!';
       if(won.length)say(nrtMsg,3500);
       drawRoyale()},90)}
   function drawNrt(T){
@@ -2490,10 +2489,176 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     h+='<button class="decolar" id="n1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff;box-shadow:0 3px 0 #0f3f80">1 TENTATIVA<br>'+(free?'GRÁTIS':NRT_COST+' 💎')+'</button>';
     h+='<button class="decolar" id="n5"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">5 TENTATIVAS<br>'+(NRT_COST*5)+' 💎</button></div>';
     h+='<div style="font-size:12px;min-height:16px;text-align:center">'+(!open?'🔒 Disponível a partir de 10/12':all?'✅ Você já tem todos os prêmios!':nrtMsg)+'</div>';
-    var nx=NRT_PR.filter(function(p){return !nrtHas(p)})[0];if(nx)h+='<div style="font-size:11px;font-weight:800;text-align:center">Giros para '+nx.n+': '+(st.f||0)+'/'+NRT_NEED[NRT_PR.indexOf(nx)]+' <span style="opacity:.7;font-weight:700">(garantido no último giro · 1% de chance antes)</span></div>';
+    if(!all)h+='<div style="font-size:11px;font-weight:800;text-align:center">Cada prêmio sai aleatório: '+Math.round(NRT_CHANCE*100)+'% de chance por giro</div>';
     h+='</div></div></div>';
     royaleEl.innerHTML=h}
   TK.unshift({s:'Naruto',n:'Token Royale Naruto',price:NRT_COST,nrt:true,d:'',f:'🍥',pic:function(){return SKINS.anime_naruto.pic()},own:function(){return NRT_PR.every(nrtHas)},give:function(){return ''}});
+  // ===== TOKEN ROYALE BANDERÃO (emote do bandeirão) =====
+  // Bandeira grande marrom (claro e escuro) com caveira no meio e cabo embaixo.
+  // Como ganhar: juntar os 3 tokens (Caveira, Tecido e Cabo). Cada giro custa BAN_COST 💎 e o token que sai é aleatório.
+  // BAN_REPETIDO: true = o mesmo token pode sair de novo (repetido, não vale nada e deixa mais difícil); false = só saem tokens que faltam.
+  // Para mudar: BAN_COST (💎 por giro), BAN_CHANCE (chance de CADA token sair em cada giro, 0.04 = 4%),
+  var BAN_COST=50,BAN_CHANCE=0.04,BAN_REPETIDO=true,banMsg='',banHl=-1;
+  var BAN_TK=[
+    {id:'ban_tk_caveira',n:'Token Caveira',f:'💀',c:'btoken'},
+    {id:'ban_tk_tecido',n:'Token Tecido',f:'🟫',c:'btoken'},
+    {id:'ban_tk_cabo',n:'Token Cabo',f:'🪵',c:'btoken'}];
+  BAN_TK.forEach(function(t){registerSkin(t.id,'Token Banderão: '+t.n,[t],function(){return ''})});
+  var EM_BAN={id:'em_bandeirao',n:'Banderão',e:'🏴‍☠️',tf:'banderao',act:'ban',c:'emote'};
+  EML.push(EM_BAN);registerSkin(EM_BAN.id,'Emote: '+EM_BAN.n,[EM_BAN]);
+
+  /* ---- modelo 3D do banderão: D=marrom escuro, d=marrom médio, L=marrom claro, W=caveira, K=olhos/nariz ---- */
+  var BAN_PAT=[
+    'DDDDDDDDDDDDDDDDDDDD',
+    'DLLLLLLLLLLLLLLLLLLD',
+    'DLLLLLddddddddLLLLLD',
+    'DLLLLddWWWWWWddLLLLD',
+    'DLLLddWWWWWWWWddLLLD',
+    'DLLLddWKKWWKKWddLLLD',
+    'DLLLddWKKWWKKWddLLLD',
+    'DLLLddWWWKKWWWddLLLD',
+    'DLLLdddWWWWWWdddLLLD',
+    'DLLLLddWKWWKWddLLLLD',
+    'DLLLLLddWWWWddLLLLLD',
+    'DLLLLLLLLLLLLLLLLLLD',
+    'DDDDDDDDDDDDDDDDDDDD'];
+  var BAN_COL={D:0x4a2a12,d:0x7a4a22,L:0xc99a5b,W:0xf1e7cf,K:0x1e1008};
+  var BAN_S=.72,BAN_GY=2.1,BAN_DUR=7.2; // escala, altura da mão no cabo, duração do emote (s)
+  window.__banBuild=function(){
+    var G=new THREE.Group(),mm={};
+    function M(c){return mm[c]||(mm[c]=new THREE.MeshLambertMaterial({color:c}))}
+    function B(w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);G.add(m);return m}
+    var WD=0x4a2a12,WL=0xc99a5b,IR=0x7b8088,IL=0xc4c9d0,i;
+    /* cabo: ponta de ferro embaixo (cravada no chão), haste escura e punho com faixas marrom claro/escuro */
+    B(.05,.2,.05,IR,0,-.3,0);B(.1,.3,.1,IR,0,-.1,0);B(.18,.3,.18,IR,0,.15,0);B(.28,.1,.28,0x5c6168,0,.34,0);
+    B(.2,5.5,.2,WD,0,3.15,0);
+    for(i=0;i<9;i++)B(.27,.17,.27,i%2?WD:WL,0,1.3+i*.2,0);
+    B(.3,.12,.3,WL,0,.62,0);B(.3,.12,.3,WL,0,.86,0);
+    /* topo: lança de ferro + travessa onde a bandeira fica pendurada */
+    B(.3,.14,.3,IR,0,5.95,0);B(.2,.4,.2,IL,0,6.2,0);B(.1,.4,.1,IL,0,6.55,0);B(.05,.2,.05,IL,0,6.8,0);
+    B(4.35,.15,.15,WD,2.05,5.55,0);B(.22,.22,.22,WL,4.3,5.55,0);B(.22,.22,.22,WL,-.1,5.55,0);
+    /* pano em colunas (cada coluna balança separada) */
+    var cols=[],rows=BAN_PAT.length,N=BAN_PAT[0].length,cw=.2,ch=.2,top=5.45;
+    var gF=new THREE.BoxGeometry(cw+.006,ch+.006,.1),gS=new THREE.BoxGeometry(cw+.006,ch+.006,.17),r,k,m,cg;
+    for(i=0;i<N;i++){cg=new THREE.Group();cg.position.set(.12+(i+.5)*cw,0,0);
+      for(r=0;r<rows;r++){k=BAN_PAT[r].charAt(i);m=new THREE.Mesh((k==='W'||k==='K')?gS:gF,M(BAN_COL[k]));m.position.set(0,top-(r+.5)*ch,(k==='W'||k==='K')?.03:0);cg.add(m)}
+      G.add(cg);cols.push(cg)}
+    G.userData.ban={cols:cols};return G};
+  window.__banStep=function(G,t,amp){var u=G&&G.userData.ban;if(!u)return;var n=u.cols.length;
+    u.cols.forEach(function(c,i){var k=i/(n-1),a=t*5-i*.5;c.position.z=Math.sin(a)*amp*k;c.position.y=Math.sin(a+1.2)*amp*.12*k;c.rotation.y=Math.cos(a)*amp*.35*k})};
+
+  /* ---- animação do personagem: levanta o banderão, abaixa o braço e crava no chão ---- */
+  var banS=null,banG=null,banCam=null;
+  /* pose [braço dir x, braço dir z, inclinação do corpo, afundar] em cada instante */
+  function banPose(t){
+    var K=[[0,0,0,0,0],[.5,-2.7,.35,-.08,0],[.8,-2.25,.35,-.02,0],[1.15,-3.0,.35,-.14,0],[1.4,-.8,.82,.32,-.14],[1.6,-.8,.82,.32,-.14],[2.2,0,0,0,0]],i,a,b,u;
+    for(i=0;i<K.length-1;i++){a=K[i];b=K[i+1];
+      if(t<=b[0]){u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));u=(i===3)?u*u*u:ez(u);
+        return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u,a[4]+(b[4]-a[4])*u]}}
+    return[0,0,0,0]}
+  function banSal(t){if(t<2.2)return 0;if(t<2.8)return ez((t-2.2)/.6);if(t<6.2)return 1;if(t<6.8)return 1-ez((t-6.2)/.6);return 0}
+  function banClear(){if(banG){if(banG.parent)banG.parent.remove(banG);banG=null}}
+  function banPuff(x,z){var pf=new THREE.Group();pf.position.set(x,0,z);scene.add(pf);fxPuff(pf,1.2);setTimeout(function(){scene.remove(pf)},1000)}
+  function banStart(){
+    if(gamaS||milS)return;
+    if(banS)banClear();
+    var G=window.__banBuild();G.scale.setScalar(.01);hero.add(G);banG=G;
+    if(!banCam&&!gamaR)banCam={y:camera.position.y,z:camera.position.z};
+    banS={t0:performance.now(),planted:false,tp:0};
+    fxPuff(hero,1);say('🏴‍☠️ Banderão!')}
+  function banEnd(){
+    if(banS&&banS.planted&&banG)banPuff(banG.position.x,banG.position.z);
+    banClear();armR.rotation.x=armR.rotation.z=armL.rotation.x=armL.rotation.z=0;hero.rotation.x=0;hero.userData.gM=0;
+    if(banCam&&!gamaS&&!gamaR){camera.position.y=banCam.y;camera.position.z=banCam.z}
+    banCam=null;banS=null}
+  window.__banStart=banStart;
+  window.__banFrame=function(){
+    if(!banS)return;
+    var now=performance.now(),t=(now-banS.t0)/1000,G=banG;
+    if(t>=BAN_DUR||!G){banEnd();return}
+    var p=banPose(t),sl=banSal(t);
+    armR.rotation.x=p[0];armR.rotation.z=p[1];hero.rotation.x=p[2];hero.userData.gM=p[3];
+    armL.rotation.x=-2.9*sl;armL.rotation.z=-.2*sl;
+    /* câmera se afasta um pouco para caber a bandeira inteira */
+    if(banCam&&!gamaS&&!gamaR){var ck=t<.7?ez(t/.7):(t>BAN_DUR-.8?1-ez((t-(BAN_DUR-.8))/.8):1);camera.position.y=banCam.y+1.5*ck;camera.position.z=banCam.z+3.6*ck}
+    if(!banS.planted){
+      /* na mão: posição do cabo segue a mão do braço direito */
+      var th=p[0],ph=p[1],L=1.05,cp=Math.cos(ph);
+      G.position.set(.78+L*Math.sin(ph),2.1-L*cp*Math.cos(th)-BAN_GY*BAN_S,-L*cp*Math.sin(th));
+      G.scale.setScalar(BAN_S*Math.max(.01,ez(t/.25)));
+      window.__banStep(G,now/1000,.38);
+      if(t>=1.4){ /* IMPACTO: prende a bandeira no chão */
+        hero.updateMatrixWorld(true);var wp=new THREE.Vector3();G.getWorldPosition(wp);
+        hero.remove(G);scene.add(G);G.position.set(wp.x,0,wp.z);G.rotation.set(0,hero.rotation.y,0);G.scale.setScalar(BAN_S);
+        banS.planted=true;banS.tp=t;banPuff(wp.x,wp.z)}
+    }else{
+      var q=t-banS.tp;
+      G.rotation.z=.14*Math.sin(q*16)*Math.exp(-q*3.6);
+      window.__banStep(G,now/1000,.18+.2*Math.exp(-q*1.5));
+      if(t>BAN_DUR-.5){var u=ez((t-(BAN_DUR-.5))/.5);G.scale.setScalar(Math.max(.01,BAN_S*(1-u)));G.position.y=-u*.6}}};
+  /* companheiro de equipe usa o emote: bandeira crava ao lado dele */
+  window.__banMate=function(g){try{
+    var G=window.__banBuild();G.scale.setScalar(.01);G.position.set(1.55,0,.55);g.add(G);fxPuff(g,1);
+    var t0=performance.now();(function st(){var q=(performance.now()-t0)/1000;
+      if(q>=5||!g.visible){g.remove(G);return}
+      var k=q<.35?ez(q/.35)*(1+.12*Math.sin(q/.35*3.1416)):(q>4.5?1-ez((q-4.5)/.5):1);
+      G.scale.setScalar(Math.max(.01,BAN_S*k));window.__banStep(G,performance.now()/1000,.2+.15*Math.exp(-q*2));
+      requestAnimationFrame(st)})()}catch(e){}};
+
+  /* ---- sorteio: 3 tokens aleatórios, 50💎 por giro ---- */
+  function banGet(){try{return JSON.parse(localStorage.getItem('bf_ban_'+(typeof myId!=='undefined'?myId:''))||'{}')||{}}catch(e){return{}}}
+  function banSet(o){try{localStorage.setItem('bf_ban_'+(typeof myId!=='undefined'?myId:''),JSON.stringify(o))}catch(e){}}
+  function banHas(t){return items.some(function(i){return i.id===t.id})}
+  function banAll(){return BAN_TK.every(banHas)}
+  function banOwn(){return items.some(function(i){return i.id==='em_bandeirao'})}
+  function banUnlock(){if(banOwn())return;var cheia=emEq().length>=6;items.push(EM_BAN);regDeco(EM_BAN);if(!cheia)eq[EM_BAN.id]=true}
+  function banRoll(st){
+    if(banAll())return null;
+    var pool=BAN_REPETIDO?BAN_TK:BAN_TK.filter(function(t){return !banHas(t)});
+    st.c=st.c||{};var won=[];
+    pool.forEach(function(t){if(Math.random()<BAN_CHANCE){var dup=banHas(t);if(!dup){items.push(t);regDeco(t)}st.c[t.id]=(st.c[t.id]||0)+1;won.push({t:t,dup:dup})}});
+    return won}
+  function banHlDraw(){var e=royaleEl.querySelectorAll('.bnt');for(var i=0;i<e.length;i++)e[i].style.borderColor=(i===banHl)?'#ffffff':(e[i].getAttribute('data-b')==='1'?'#e0a458':'#3b527f')}
+  function banPlay(n){
+    if(spinning||banAll())return;
+    var cost=BAN_COST*n;
+    if(diamonds<cost){banMsg='Diamantes insuficientes';drawRoyale();return}
+    setDia(diamonds-cost);spinning=true;banMsg='Girando...';drawRoyale();
+    var k=0,iv=setInterval(function(){
+      banHl=(banHl+1)%3;k++;banHlDraw();
+      if(k<12)return;
+      clearInterval(iv);
+      var st=banGet(),won=[],done=0,i,r;
+      for(i=0;i<n;i++){r=banRoll(st);if(r===null)break;done++;r.forEach(function(w){won.push(w)})}
+      if(done<n)setDia(diamonds+(n-done)*BAN_COST); // devolve os giros que sobraram
+      var full=banAll();if(full)banUnlock();
+      banSet(st);banHl=-1;spinning=false;
+      banMsg=won.length?('🏴‍☠️ Você ganhou o '+won.map(function(w){return w.t.f+' '+w.t.n+(w.dup?' (repetido, não vale)':'')}).join(' + ')+'!'):'😕 Poxa, você não ganhou. Tente de novo!';
+      if(full)banMsg+=' 🎉 Emote Banderão liberado! Está no COFRE › Emotes.';
+      say(banMsg,won.length?3800:1800);
+      drawRoyale()},90)}
+  function drawBan(T){
+    var st=banGet(),all=banAll(),own=banOwn(),pic='',got=BAN_TK.filter(banHas).length;
+    try{pic=thumb(EM_BAN)}catch(e){}
+    var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
+    h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#e0a458">TOKEN BANDERÃO</div>';
+    if(pic)h+='<img src="'+pic+'" alt="" style="height:84px;object-fit:contain;pointer-events:none">';
+    h+='<div style="font-size:11px;opacity:.85;text-align:center">Junte os 3 tokens para ganhar o emote Banderão: o personagem levanta a bandeira com caveira e crava no chão. Os tokens saem aleatórios: cada um tem 4% de chance por giro.</div>';
+    h+='<div style="display:flex;gap:6px;width:100%">';
+    BAN_TK.forEach(function(t){var has=banHas(t);
+      h+='<div class="bnt" data-b="'+(has?1:0)+'" style="flex:1;min-width:0;background:#26395f;border:2px solid '+(has?'#e0a458':'#3b527f')+';border-radius:6px;padding:4px;text-align:center;font-size:10px;font-weight:800;'+(has?'':'opacity:.6')+'"><div style="height:38px;font-size:30px;line-height:38px">'+t.f+'</div><div>'+t.n+'</div><div style="opacity:.75;font-weight:700">'+(has?'✔ 1/1'+((st.c&&st.c[t.id]>1)?' · repetido x'+(st.c[t.id]-1):''):'0/1')+'</div></div>'});
+    h+='</div>';
+    var dis=(spinning||all)?' disabled':'';
+    h+='<div style="display:flex;gap:8px;width:100%;margin-top:2px">';
+    h+='<button class="decolar" id="b1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff;box-shadow:0 3px 0 #0f3f80">1 GIRO<br>'+BAN_COST+' 💎</button>';
+    h+='<button class="decolar" id="b3"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">3 GIROS<br>'+(BAN_COST*3)+' 💎</button></div>';
+    h+='<div style="font-size:12px;min-height:16px;text-align:center">'+(all?'✅ Você já tem o emote Banderão!':banMsg)+'</div>';
+    if(!all)h+='<div style="font-size:11px;font-weight:800;text-align:center">Tokens: '+got+'/3 <span style="opacity:.7;font-weight:700">(cada token: '+Math.round(BAN_CHANCE*100)+'% por giro · pode vir repetido)</span></div>';
+    h+='</div></div></div>';
+    royaleEl.innerHTML=h}
+  TK.splice(1,0,{s:'Banderão',n:'Token Royale Banderão',price:BAN_COST,ban:true,d:'',f:'🏴‍☠️',pic:function(){return thumb(EM_BAN)},own:banOwn,give:function(){return ''}});
   function flower(g,x,y,z,pc){var dz=z>0?1:-1;box(.1,.1,.05,0xffd23a,x,y,z,g);[[.11,0],[-.11,0],[0,.11],[0,-.11]].forEach(function(o){box(.11,.11,.04,pc,x+o[0],y+o[1],z-dz*.005,g)})}
   var XSHOP={
     arma:{n:'Skin de Arma',price:150,list:[
