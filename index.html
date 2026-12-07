@@ -933,9 +933,10 @@ window.__bootA=function(){(function(){
   // (registerSkin) e salva no Cofre de quem já tinha. NÃO apague o registerSkin/definição da skin.
   var TK_OFF=['Noel de Gelo','Angelical'];
   function TKL(){return TK.filter(function(t){return TK_OFF.indexOf(t.s)<0})}
-  function drawRoyale(){
+  function drawRoyale(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.nrt){drawNrt(_T);return}drawRoyale0()}
+  function drawRoyale0(){
     if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto">';
     h+='<div style="font-weight:800;font-size:14px">'+T.n+'</div><div style="font-size:11px;opacity:.8;text-align:center">'+T.d+'</div><div class="ring">';
     RING.forEach(function(p,i){h+='<div class="rt'+(i===cur?' hl':'')+'" style="grid-row:'+p[0]+';grid-column:'+p[1]+'">'+(i===santaTile?'<img src="'+T.pic()+'" alt="">':T.f)+'</div>'});
@@ -960,8 +961,8 @@ window.__bootA=function(){(function(){
   }
   lojaEl.addEventListener('click',function(e){if(e.target.closest('#lx'))closePanel()});
   royaleEl.addEventListener('click',function(e){
-    var t=e.target.closest('#lx,#lgo,[data-tk]');if(!t)return;
-    if(t.id==='lx')closePanel();else if(t.id==='lgo')spin();
+    var t=e.target.closest('#lx,#lgo,#n1,#n5,[data-tk]');if(!t)return;
+    if(t.id==='lx')closePanel();else if(t.id==='lgo')spin();else if(t.id==='n1')nrtPlay(1);else if(t.id==='n5')nrtPlay(5);
     else if(t.hasAttribute('data-tk')){if(!spinning){tok=+t.getAttribute('data-tk');cur=-1;ringMsg='';drawRoyale()}}
     
   });
@@ -1012,7 +1013,7 @@ window.__bootA=function(){(function(){
   var LVMAX=100,XPWIN=30,XPLOSS=30;
   function accNeed(l){return 100+l*100} // LV1→2 = 200 XP, LV2→3 = 300, LV3→4 = 400 ... (+100 a cada nível)
   function accGain(n){if(lv>=LVMAX){lv=LVMAX;accXp=0;say('🏅 Sua conta já está no LV máximo ('+LVMAX+')');return}accXp+=n;var up=0;while(lv<LVMAX&&accXp>=accNeed(lv)){accXp-=accNeed(lv);lv++;up++}if(lv>=LVMAX)accXp=0;document.getElementById('lvn').textContent=lv;say(up?'🔺 Sua conta subiu para LV '+lv+'! (+'+n+' XP)':'+'+n+' XP da conta · '+accXp+'/'+accNeed(lv))}
-  function terminouPartida(w){addXp(XPM);accGain(w?XPWIN:XPLOSS)}
+  function terminouPartida(w){addXp(XPM);accGain(w?XPWIN:XPLOSS);try{evScroll()}catch(e){}}
   function claim(l){
     if(l>pLv()||claimed[l])return;var r=RWD[l];
     if(r){if(!items.some(function(i){return i.id===r.id})){items.push(r);regDeco(r)}say('🎁 '+r.n+' foi para '+(r.c==='gelo'?'ARMAS › Gelo':r.c==='parede'?'ARMAS › Parede de Gelo':'o COFRE'))}
@@ -1362,8 +1363,9 @@ window.__bootA=function(){(function(){
   setInterval(function(){if(!window.__pause||document.hidden)return;var ch=false;MISS.forEach(function(m){if(m.time&&m.p<m.goal){m.p++;ch=true;if(m.p>=m.goal)say('📋 Missão completa! Vá em MISSÕES e colete')}});if(ch&&missEl.style.display==='block')drawMiss()},1000);
   // chame booyah('br') ou booyah('cs') quando o jogador vencer uma partida ranqueada
   function booyah(modo){MISS.forEach(function(m){if(m.id===modo&&m.p<m.goal){m.p++;if(m.p>=m.goal)say('📋 Missão completa! Vá em MISSÕES e colete')}});if(missEl.style.display==='block')drawMiss()}
-  function drawMiss(){
+  function drawMiss(){if(evView){drawEv();return}
     dailyRef();var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MISSÕES</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="mx2">✕ Fechar</button></div><div style="display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px 0">';
+    h+=evCard();
     MISS.forEach(function(m,i){
       var done=m.p>=m.goal;
       h+='<div style="background:#26395f;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px"><div style="font-weight:800;font-size:13px">'+m.n+'</div><div class="bar"><i style="width:'+(m.p/m.goal*100)+'%"></i></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px"><span>'+(m.time?fmtT(m.p)+' / '+fmtT(m.goal)+' · prêmio: 🎁 '+SKINS[m.skin].n:m.p+' / '+m.goal+' · prêmio: '+m.rew+' 💎')+'</span>'
@@ -1372,15 +1374,67 @@ window.__bootA=function(){(function(){
     missEl.innerHTML=h+'</div></div>';
   }
   missEl.addEventListener('click',function(e){
-    var t=e.target.closest('#mx2,[data-c]');if(!t)return;
+    var t=e.target.closest('#mx2,[data-c],[data-ev]');if(!t)return;
     if(t.id==='mx2'){closePanel();return}
+    if(t.hasAttribute('data-ev')){evAct(t.getAttribute('data-ev'));return}
     
     var m=MISS[+t.getAttribute('data-c')];if(!m||m.c||m.p<m.goal)return;
     m.c=true;if(m.daily)dailySet(dayK());
     if(m.skin){var sk=SKINS[m.skin];sk.items.forEach(function(it){if(!items.some(function(o){return o.id===it.id})){items.push(it);regDeco(it)}});say('🎁 '+sk.n+' coletada! Veja no Cofre');drawMiss();return}
     setDia(diamonds+m.rew);say('💎 +'+m.rew+' diamantes coletados!');drawMiss();
   });
-  document.getElementById('missBtn').addEventListener('click',function(){openPanel(missEl);drawMiss()});
+  document.getElementById('missBtn').addEventListener('click',function(){evView=false;openPanel(missEl);drawMiss()});
+
+  // ===== EVENTO NARUTO SHIPPUDEN: SOCO DO JIRAYA (liberado a partir de 10/12/2026) =====
+  // Cada partida jogada dá EV_SCROLLS (2) pergaminhos 📜. Cada soco gasta 1 pergaminho e sobe 1 nível. Sem pergaminho não dá pra socar.
+  // Para mudar: EV_OPEN (data) e EV_RW (nível, prêmio). Prêmio: coin = moedas, sk = lista de skins registradas.
+  var EV_OPEN=new Date(2026,11,10),evView=false,evMsg='',EV_SCROLLS=2;
+  var EV_RW=[
+    {at:50,n:'100 moedas',coin:100,f:'🪙'},
+    {at:75,n:'100 moedas',coin:100,f:'🪙'},
+    {at:100,n:'Parede de Gelo Sharingan',sk:['shr_parede']},
+    {at:130,n:'Jiraya + Banner Jiraya',sk:['anime_jiraiya','banner_nrt_jiraya'],big:true}];
+  function evOpen(){return new Date().getTime()>=EV_OPEN.getTime()}
+  function evKey(){return 'bf_ev_'+(typeof myId!=='undefined'?myId:'')}
+  function evSt(){var o={};try{o=JSON.parse(localStorage.getItem(evKey())||'{}')||{}}catch(e){}o.s=+o.s||0;o.p=+o.p||0;o.c=o.c||{};return o}
+  function evSave(o){try{localStorage.setItem(evKey(),JSON.stringify(o))}catch(e){}}
+  function evScroll(){if(!evOpen())return;var o=evSt();o.s+=EV_SCROLLS;evSave(o);say('📜 +'+EV_SCROLLS+' pergaminhos (Evento Naruto)',2200);if(evView&&missEl.style.display==='block')drawEv()}
+  function evCard(){
+    var o=evSt(),top=EV_RW[EV_RW.length-1].at;
+    return '<div style="background:linear-gradient(90deg,#8a2a0c,#e8650f);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px"><div style="font-weight:900;font-size:13px">🍥 EVENTO NARUTO: Soco do Jiraya</div><div style="font-size:12px">'+(evOpen()?'Nível '+o.p+' / '+top+' · 📜 '+o.s+' pergaminhos':'🔒 Disponível a partir de 10/12')+'</div><button class="decolar" data-ev="open" style="font-size:13px;padding:6px 14px;align-self:flex-start">ABRIR</button></div>'}
+  function evAct(a){
+    if(a==='open'){evView=true;evMsg='';drawMiss();return}
+    if(a==='back'){evView=false;drawMiss();return}
+    if(!evOpen())return;
+    var o=evSt();
+    if(a==='punch'){
+      if(o.s<1){evMsg='📜 Sem pergaminho! Jogue uma partida para ganhar um.';drawEv();return}
+      var top=EV_RW[EV_RW.length-1].at;if(o.p>=top){evMsg='Você já chegou no nível máximo!';drawEv();return}
+      o.s--;o.p++;evSave(o);evMsg='👊 Soco! Nível '+o.p;drawEv();return}
+    if(a.indexOf('c')===0){
+      var r=EV_RW[+a.slice(1)];if(!r||o.p<r.at||o.c[r.at])return;
+      o.c[r.at]=1;
+      if(r.coin){setCoin(coins+r.coin);evMsg='🪙 +'+r.coin+' moedas coletadas!'}
+      else{r.sk.forEach(function(k){var sk=SKINS[k];if(!sk)return;sk.items.forEach(function(it){if(!items.some(function(x){return x.id===it.id})){items.push(it);regDeco(it)}})});evMsg='🎁 '+r.n+' coletado! Veja no Cofre'}
+      evSave(o);say(evMsg,2800);drawEv()}}
+  function drawEv(){
+    var o=evSt(),open=evOpen(),top=EV_RW[EV_RW.length-1].at,ban='';
+    try{ban=SKINS.banner_nrt_jiraya.items[0].img}catch(e){}
+    var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:15px">SOCO DO JIRAYA</div><span class="chip">📜 '+o.s+'</span><button class="mbtn" data-ev="back">← Voltar</button></div><div class="cfb" style="gap:10px;overflow:auto">';
+    h+='<div style="width:42%;display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0">';
+    if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:90px;object-fit:cover;border-radius:6px;pointer-events:none">';
+    h+='<div style="font-weight:900;font-size:14px">Nível '+o.p+' / '+top+'</div><div class="bar" style="width:100%"><i style="width:'+Math.min(100,o.p/top*100)+'%"></i></div>';
+    h+='<button class="decolar" data-ev="punch"'+(open?'':' disabled')+' style="width:100%;font-size:16px;padding:12px 8px">👊 SOCAR<br><small style="font-size:11px">gasta 1 📜</small></button>';
+    h+='<div style="font-size:11px;text-align:center;opacity:.85">Cada partida que você joga dá '+EV_SCROLLS+' pergaminhos. Sem pergaminho não dá pra socar.</div>';
+    h+='<div style="font-size:12px;min-height:16px;text-align:center;font-weight:800">'+(open?evMsg:'🔒 Disponível a partir de 10/12')+'</div></div>';
+    h+='<div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">';
+    EV_RW.map(function(r,i){return[r,i]}).reverse().forEach(function(x){
+      var r=x[0],i=x[1],got=o.c[r.at],can=open&&o.p>=r.at&&!got,pic='';
+      if(r.sk){try{pic=SKINS[r.sk[0]].pic()}catch(e){}}
+      h+='<div style="display:flex;align-items:center;gap:8px;background:#26395f;border:2px solid '+(r.big?'#ffc21a':'#3b527f')+';border-radius:6px;padding:5px 8px"><div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">'+(pic?'<img src="'+pic+'" alt="" style="width:100%;height:100%;object-fit:contain;pointer-events:none">':(r.f||'🎁'))+'</div><div style="flex:1;min-width:0;font-size:12px;font-weight:800">'+r.n+'<div style="font-size:10px;opacity:.75;font-weight:700">Nível '+r.at+(r.big?' · PRÊMIO FINAL':'')+'</div></div>'
+        +(got?'<span style="font-size:11px;opacity:.8">Coletado ✔</span>':can?'<button class="decolar" data-ev="c'+i+'" style="font-size:12px;padding:5px 10px">COLETAR</button>':'<span style="font-size:11px;opacity:.7">'+o.p+'/'+r.at+'</span>')+'</div>'});
+    h+='</div></div></div>';
+    missEl.innerHTML=h}
   // correio
   var mailEl=document.getElementById('correio'),mailSel=null,mailView='list',myId='';
   var OWNER_ID='1001';myId=(window.__ACC&&String(__ACC.id))||''; // ID fixo, nunca muda
@@ -2259,6 +2313,67 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       for(var j=0;j<10;j++){(function(j){var m=nb(g,.09,.09,.09,j%3?YL:YP,0,0,0,YE);m.onBeforeRender=function(){var q=((TT()*.9+j/10)%1);m.position.set(-1.2+(j%5)*.7,.1+q*.8,((j%3)-1)*.15+Math.sin(q*8+j)*.06);m.scale.setScalar(Math.sin(q*3.14)+.01)}})(j)}
     });
   })();
+  // ===== TOKEN ROYALE NARUTO (liberado a partir de 10/12/2026) =====
+  // Prêmios na ordem: 1) Blusa da Akatsuki  2) Máscara do Óbito  3) Naruto (+ Banner Naruto + Modo Nove Caudas + Naruto de Capa)
+  // Para mudar: NRT_OPEN (data), NRT_COST (💎 por tentativa), NRT_CHANCE (chance sem garantia por giro), NRT_NEED (giros garantidos: 1º prêmio 5, 2º 30, 3º 100; o contador zera a cada prêmio)
+  var NRT_OPEN=new Date(2026,11,10),NRT_COST=10,NRT_CHANCE=0.01,NRT_NEED=[5,30,100],nrtMsg='',nrtHl=-1;
+  var NRT_PR=[
+    {id:'akt_top',sk:['akt_top'],n:'Blusa da Akatsuki'},
+    {id:'ob_mask',sk:['ob_mask'],n:'Máscara do Óbito'},
+    {id:'anime_naruto',sk:['anime_naruto','banner_nrt_naruto','em_kyuubi','em_capa'],n:'Naruto'}];
+  function nrtOpen(){return new Date().getTime()>=NRT_OPEN.getTime()}
+  function nrtHas(p){return items.some(function(i){return i.id===p.id})}
+  function nrtGive(p){p.sk.forEach(function(k){var sk=SKINS[k];if(!sk)return;sk.items.forEach(function(it){if(!items.some(function(x){return x.id===it.id})){items.push(it);regDeco(it)}})})}
+  function nrtKey(){return 'bf_nrt_'+(typeof myId!=='undefined'?myId:'')}
+  function nrtGet(){try{return JSON.parse(localStorage.getItem(nrtKey())||'{}')||{}}catch(e){return{}}}
+  function nrtSet(o){try{localStorage.setItem(nrtKey(),JSON.stringify(o))}catch(e){}}
+  function nrtRoll(st){
+    var left=NRT_PR.filter(function(p){return !nrtHas(p)});if(!left.length)return null;
+    var need=NRT_NEED[NRT_PR.indexOf(left[0])];
+    if((st.f||0)+1>=need||Math.random()<NRT_CHANCE){st.f=0;nrtGive(left[0]);return left[0]}
+    st.f=(st.f||0)+1;return false}
+  function nrtHlDraw(){var e=royaleEl.querySelectorAll('.nrp');for(var i=0;i<e.length;i++)e[i].style.borderColor=(i===nrtHl)?'#ffc21a':'#3b527f'}
+  function nrtPlay(n){
+    if(spinning||!nrtOpen())return;
+    if(NRT_PR.every(nrtHas))return;
+    var st=nrtGet(),free=(n===1&&!st.u),cost=free?0:NRT_COST*n;
+    if(diamonds<cost){nrtMsg='Diamantes insuficientes';drawRoyale();return}
+    if(cost)setDia(diamonds-cost);
+    if(free)st.u=1;
+    spinning=true;nrtMsg='Girando...';drawRoyale();
+    var k=0,iv=setInterval(function(){
+      nrtHl=(nrtHl+1)%3;k++;nrtHlDraw();
+      if(k<12)return;
+      clearInterval(iv);
+      var won=[],done=0;
+      for(var i=0;i<n;i++){var r=nrtRoll(st);if(r===null)break;done++;if(r)won.push(r)}
+      if(!free&&done<n)setDia(diamonds+(n-done)*NRT_COST); // devolve tentativas que sobraram
+      nrtSet(st);nrtHl=-1;spinning=false;
+      nrtMsg=won.length?('🍥 Você ganhou: '+won.map(function(w){return w.n}).join(' + ')+'! Está no seu COFRE.'):'Nenhum prêmio desta vez. Tente de novo!';
+      if(won.length)say(nrtMsg,3500);
+      drawRoyale()},90)}
+  function drawNrt(T){
+    var open=nrtOpen(),st=nrtGet(),all=NRT_PR.every(nrtHas),free=!st.u,ban='';
+    try{ban=SKINS.banner_nrt_naruto.items[0].img}catch(e){}
+    var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
+    h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#ffc21a">TOKEN NARUTO</div>';
+    if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:64px;object-fit:cover;border-radius:6px;pointer-events:none">';
+    h+='<div style="font-size:11px;opacity:.85;text-align:center">Prêmios nesta ordem: Blusa da Akatsuki → Máscara do Óbito → Naruto (vem com Banner + Emote que transforma no Modo Nove Caudas + Emote que transforma no Naruto de Capa)</div>';
+    h+='<div style="display:flex;gap:6px;width:100%">';
+    NRT_PR.forEach(function(p,i){var has=nrtHas(p),pic='';try{pic=SKINS[p.sk[0]].pic()}catch(e){}
+      h+='<div class="nrp" style="flex:1;min-width:0;background:#26395f;border:2px solid #3b527f;border-radius:6px;padding:4px;text-align:center;font-size:10px;font-weight:800;'+(has?'opacity:.6':'')+'">'+(pic?'<img src="'+pic+'" alt="" style="width:100%;height:54px;object-fit:contain;pointer-events:none">':'<div style="height:54px;font-size:26px">🍥</div>')+'<div>'+p.n+'</div><div style="opacity:.75;font-weight:700">'+(has?'✔ 1/1':'0/1')+'</div></div>'});
+    h+='</div>';
+    var dis=(!open||spinning||all)?' disabled':'';
+    h+='<div style="display:flex;gap:8px;width:100%;margin-top:2px">';
+    h+='<button class="decolar" id="n1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff;box-shadow:0 3px 0 #0f3f80">1 TENTATIVA<br>'+(free?'GRÁTIS':NRT_COST+' 💎')+'</button>';
+    h+='<button class="decolar" id="n5"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">5 TENTATIVAS<br>'+(NRT_COST*5)+' 💎</button></div>';
+    h+='<div style="font-size:12px;min-height:16px;text-align:center">'+(!open?'🔒 Disponível a partir de 10/12':all?'✅ Você já tem todos os prêmios!':nrtMsg)+'</div>';
+    var nx=NRT_PR.filter(function(p){return !nrtHas(p)})[0];if(nx)h+='<div style="font-size:11px;font-weight:800;text-align:center">Giros para '+nx.n+': '+(st.f||0)+'/'+NRT_NEED[NRT_PR.indexOf(nx)]+' <span style="opacity:.7;font-weight:700">(garantido no último giro · 1% de chance antes)</span></div>';
+    h+='</div></div></div>';
+    royaleEl.innerHTML=h}
+  TK.unshift({s:'Naruto',n:'Token Royale Naruto',price:NRT_COST,nrt:true,d:'',f:'🍥',pic:function(){return SKINS.anime_naruto.pic()},own:function(){return NRT_PR.every(nrtHas)},give:function(){return ''}});
   function flower(g,x,y,z,pc){var dz=z>0?1:-1;box(.1,.1,.05,0xffd23a,x,y,z,g);[[.11,0],[-.11,0],[0,.11],[0,-.11]].forEach(function(o){box(.11,.11,.04,pc,x+o[0],y+o[1],z-dz*.005,g)})}
   var XSHOP={
     arma:{n:'Skin de Arma',price:150,list:[
