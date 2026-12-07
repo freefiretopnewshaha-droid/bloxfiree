@@ -1137,9 +1137,9 @@ window.__bootA=function(){(function(){
     var t=r.t,P=RKPAL[t],ic=s<34,h=ic?s:Math.round(s*1.1),w=Math.round(h*1.1),id='rn'+(rkUid++),c=r.col,i,
         EM=[['#fff3dc','#ffbe7a'],['#ffffff','#c9d3e3'],['#fffbe0','#ffd54a'],['#ffffff','#8fdcff'],['#ffffff','#d9a8ff'],['#fff6b0','#ffb800'],['#ffffff','#fff08a']][t],
         FC=[['#c9742a','#6f3a12'],['#b4bfce','#5c6779'],['#e8a912','#8a5a00'],['#3f9fe0','#16497a'],['#9a5ae6','#3a1a80'],['#d8203a','#4a0510'],['#f0bd00','#7a5a00']][t],
-        nW=[0,0,0,2,3,3,4][t],ink=P[4],
-        SH='M50 6 L88 18 L88 56 C88 80 70 98 50 106 C30 98 12 80 12 56 L12 18 Z',
-        IN='M50 14 L80 25 L80 55 C80 74 65 89 50 97 C35 89 20 74 20 55 L20 25 Z',
+        nW=[0,0,0,2,3,3,4][t],ink=P[4],cs=!!(o&&o.cs),
+        SH=cs?'M4 54 A46 46 0 1 0 96 54 A46 46 0 1 0 4 54Z':'M20 8 H80 Q96 8 96 24 V84 Q96 100 80 100 H20 Q4 100 4 84 V24 Q4 8 20 8Z',
+        IN=cs?'M12 54 A38 38 0 1 0 88 54 A38 38 0 1 0 12 54Z':'M23 16 H77 Q88 16 88 27 V81 Q88 92 77 92 H23 Q12 92 12 81 V27 Q12 16 23 16Z',
         BL=['M16 26 L-10 6 L-3 30 L16 38Z','M15 40 L-13 28 L-5 48 L15 52Z','M16 54 L-8 50 L1 66 L18 66Z','M18 68 L2 71 L10 83 L22 78Z'],
         d='<defs><linearGradient id="'+id+'a" x1="0" y1="0" x2="1" y2="1">'+rkStops(P)+'</linearGradient>'
          +'<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+FC[0]+'"/><stop offset="1" stop-color="'+FC[1]+'"/></linearGradient>'
@@ -1165,7 +1165,7 @@ window.__bootA=function(){(function(){
       if(big)em+='<polygon points="50,0 54,6 50,12 46,6" fill="#fff" stroke="'+ink+'" stroke-width="1"/>';
     }
     var pr=ic?3.6:3,sp=ic?8:7.5;
-    for(i=1;i<=r.d;i++)pips+='<circle cx="'+(50+(i-(r.dv+1)/2)*sp).toFixed(1)+'" cy="88" r="'+pr+'" fill="#fff" stroke="'+ink+'" stroke-width="1.3"/>';
+    for(i=1;i<=r.d;i++)pips+='<circle cx="'+(50+(i-(r.dv+1)/2)*sp).toFixed(1)+'" cy="'+(cs?88:85)+'" r="'+pr+'" fill="#fff" stroke="'+ink+'" stroke-width="1.3"/>';
     return '<span style="position:relative;display:inline-block;flex-shrink:0;width:'+w+'px;height:'+h+'px;vertical-align:middle"><svg class="rkimg" width="'+w+'" height="'+h+'" viewBox="-14 -6 128 116" style="--c:'+c+';display:block;overflow:visible;pointer-events:none">'+d+wing
       +'<path d="'+SH+'" fill="url(#'+id+'a)" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/>'
       +'<path d="'+IN+'" fill="url(#'+id+'f)" stroke="'+ink+'" stroke-width="1.4"/>'
