@@ -143,6 +143,8 @@ body.co .menu,body.co .squad,body.co .go,body.co .slots,body.co .hint,body.co .b
 .spk{position:absolute;width:3px;height:3px;border-radius:50%;pointer-events:none;animation:spk 1.2s ease-out infinite}
 @keyframes dsG{0%,100%{filter:drop-shadow(0 0 4px #c78bff) drop-shadow(0 0 9px #ffd84d)}50%{filter:drop-shadow(0 0 8px #ff9fe0) drop-shadow(0 0 16px #fff3a0)}}.dsb{animation:dsG 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.spk{animation:none;opacity:.8}.dsb{animation:none}}
+@keyframes rkG{0%,100%{filter:drop-shadow(0 0 3px var(--c))}50%{filter:drop-shadow(0 0 9px var(--c)) drop-shadow(0 0 3px var(--c))}}.rkimg{animation:rkG 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.rkimg{animation:none}}
 .toast{z-index:9;pointer-events:none}
 .prof{cursor:pointer}
 .pfsc{flex:1;min-height:0;overflow:auto;padding-bottom:6px}
@@ -1123,9 +1125,57 @@ window.__bootA=function(){(function(){
     return '<span style="position:relative;display:inline-block;flex-shrink:0;width:'+w+'px;height:'+h+'px;vertical-align:middle"><svg class="dsb" width="'+w+'" height="'+h+'" viewBox="-30 0 160 104" style="display:block;overflow:visible">'+df
      +'<ellipse cx="50" cy="48" rx="76" ry="52" fill="url(#'+id+'r)"/><use href="#'+id+'w"/><use href="#'+id+'w" transform="translate(100 0) scale(-1 1)"/>'+sh+gl+pips+'</svg>'+rkSpk(r,s)+'</span>';
   }
+  /* ---- PATENTES com imagem (Bronze..Elite) + faíscas coloridas; o Desafiante continua o desenho antigo ---- */
+  var RKSP=[['#ff9a2e','#ffd24a','#ffffff'],['#cfe6ff','#ffffff','#7fb8ff'],['#ffd24a','#fff2a0','#ffa800'],['#5fd0ff','#ffffff','#2f8cff'],['#e07bff','#ffffff','#a855f7'],['#ff3a4a','#ffb020','#ffffff'],['#ffe21a','#ffffff','#ffb800']];
+  function rkSpk2(t,s){
+    var cl=RKSP[t],N=s<30?4:12,R=s*.75,sz=Math.max(2,Math.round(s/14)),sp='',i,a,c;
+    for(i=0;i<N;i++){a=i/N*6.283+(i%2)*.35;c=cl[i%3];
+      sp+='<i class="spk" style="left:'+(50+Math.cos(a)*44).toFixed(1)+'%;top:'+(50+Math.sin(a)*44).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;background:'+c+';box-shadow:0 0 '+(sz+2)+'px '+(sz/2)+'px '+c+';--x:'+(Math.cos(a)*R).toFixed(1)+'px;--y:'+(Math.sin(a)*R-s*.15).toFixed(1)+'px;animation-duration:'+(1+(i%3)*.25)+'s;animation-delay:'+(i*.11).toFixed(2)+'s"></i>'}
+    return sp}
+  function rkStar(cx,cy,R,r2,n){var p=[],i,a;for(i=0;i<n*2;i++){a=-Math.PI/2+i*Math.PI/n;p.push((cx+Math.cos(a)*(i%2?r2:R)).toFixed(1)+','+(cy+Math.sin(a)*(i%2?r2:R)).toFixed(1))}return p.join(' ')}
+  function rkImg(o,r,s){
+    var t=r.t,P=RKPAL[t],ic=s<34,h=ic?s:Math.round(s*1.1),w=Math.round(h*1.1),id='rn'+(rkUid++),c=r.col,i,
+        EM=[['#fff3dc','#ffbe7a'],['#ffffff','#c9d3e3'],['#fffbe0','#ffd54a'],['#ffffff','#8fdcff'],['#ffffff','#d9a8ff'],['#fff6b0','#ffb800'],['#ffffff','#fff08a']][t],
+        FC=[['#c9742a','#6f3a12'],['#b4bfce','#5c6779'],['#e8a912','#8a5a00'],['#3f9fe0','#16497a'],['#9a5ae6','#3a1a80'],['#d8203a','#4a0510'],['#f0bd00','#7a5a00']][t],
+        nW=[0,0,0,2,3,3,4][t],ink=P[4],
+        SH='M50 6 L88 18 L88 56 C88 80 70 98 50 106 C30 98 12 80 12 56 L12 18 Z',
+        IN='M50 14 L80 25 L80 55 C80 74 65 89 50 97 C35 89 20 74 20 55 L20 25 Z',
+        BL=['M16 26 L-10 6 L-3 30 L16 38Z','M15 40 L-13 28 L-5 48 L15 52Z','M16 54 L-8 50 L1 66 L18 66Z','M18 68 L2 71 L10 83 L22 78Z'],
+        d='<defs><linearGradient id="'+id+'a" x1="0" y1="0" x2="1" y2="1">'+rkStops(P)+'</linearGradient>'
+         +'<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+FC[0]+'"/><stop offset="1" stop-color="'+FC[1]+'"/></linearGradient>'
+         +'<linearGradient id="'+id+'e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+EM[0]+'"/><stop offset="1" stop-color="'+EM[1]+'"/></linearGradient>'
+         +'<radialGradient id="'+id+'g" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+         +'<clipPath id="'+id+'c"><path d="'+IN+'"/></clipPath></defs>',
+        wing='',em='',pips='';
+    if(nW){wing='<g id="'+id+'w">';for(i=0;i<nW;i++)wing+='<path d="'+BL[i]+'" fill="url(#'+id+'a)" stroke="'+ink+'" stroke-width="1.3" stroke-linejoin="round"/><path d="'+BL[i]+'" fill="#fff" opacity=".18" transform="translate(1 -1) scale(.96)"/>';wing+='</g>';
+      wing+='<use href="#'+id+'w"/><use href="#'+id+'w" transform="translate(100 0) scale(-1 1)"/>'}
+    var E='fill="url(#'+id+'e)" stroke="'+ink+'" stroke-width="1.6" stroke-linejoin="round"';
+    if(t===0)em='<path d="M30 60 L50 41 L70 60 L70 71 L50 52 L30 71Z" '+E+'/>';
+    else if(t===1)em='<path d="M31 50 L50 34 L69 50 L69 58 L50 43 L31 58Z" '+E+'/><path d="M31 66 L50 50 L69 66 L69 74 L50 59 L31 74Z" '+E+'/>';
+    else if(t===2)em='<polygon points="'+rkStar(50,54,24,10.5,5)+'" '+E+'/><polygon points="'+rkStar(50,54,12,5,5)+'" fill="#fff" opacity=".55"/>';
+    else if(t===3)em='<circle cx="50" cy="54" r="26" fill="none" stroke="'+EM[0]+'" stroke-width="2" opacity=".7"/><path d="M50 28 L58 46 L76 54 L58 62 L50 80 L42 62 L24 54 L42 46Z" '+E+'/><path d="M50 28 L58 46 L50 54 L42 46Z" fill="#fff" opacity=".6"/>';
+    else if(t===4)em='<path d="M29 46 L40 33 L60 33 L71 46 L50 78Z" '+E+'/><path d="M40 33 L60 33 L56 46 L44 46Z" fill="#fff" opacity=".7"/><path d="M29 46 L44 46 L50 78Z" fill="#6a2bd0" opacity=".16"/><path d="M71 46 L56 46 L50 78Z" fill="#3a1a80" opacity=".3"/><polygon points="38,26 40,31 45,33 40,35 38,40 36,35 31,33 36,31" fill="#fff" opacity=".9"/>';
+    else{
+      var big=t===6,top=big?32:36;
+      if(big)em+='<g clip-path="url(#'+id+'c)" opacity=".22">'+[0,1,2,3,4,5,6,7].map(function(k){var a=k*Math.PI/4;return '<polygon points="50,54 '+(50+Math.cos(a-.12)*60).toFixed(1)+','+(54+Math.sin(a-.12)*60).toFixed(1)+' '+(50+Math.cos(a+.12)*60).toFixed(1)+','+(54+Math.sin(a+.12)*60).toFixed(1)+'" fill="#fff"/>'}).join('')+'</g>';
+      em+='<path d="M27 70 L29 42 L41 54 L50 '+top+' L59 54 L71 42 L73 70Z" '+E+'/><rect x="27" y="68" width="46" height="8" rx="2.5" '+E+'/>'
+        +[[29,40],[50,top-3],[71,40]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.4" fill="'+(big?'#fff':'#ff5468')+'" stroke="'+ink+'" stroke-width="1.2"/>'}).join('')
+        +'<polygon points="'+rkStar(50,63,6,2.6,5)+'" fill="'+ink+'" opacity=".75"/>'
+        +'<polygon points="'+rkStar(50,-1,5.5,2.2,4)+'" fill="'+EM[1]+'"/>';
+      if(big)em+='<polygon points="50,0 54,6 50,12 46,6" fill="#fff" stroke="'+ink+'" stroke-width="1"/>';
+    }
+    var pr=ic?3.6:3,sp=ic?8:7.5;
+    for(i=1;i<=r.d;i++)pips+='<circle cx="'+(50+(i-(r.dv+1)/2)*sp).toFixed(1)+'" cy="88" r="'+pr+'" fill="#fff" stroke="'+ink+'" stroke-width="1.3"/>';
+    return '<span style="position:relative;display:inline-block;flex-shrink:0;width:'+w+'px;height:'+h+'px;vertical-align:middle"><svg class="rkimg" width="'+w+'" height="'+h+'" viewBox="-14 -6 128 116" style="--c:'+c+';display:block;overflow:visible;pointer-events:none">'+d+wing
+      +'<path d="'+SH+'" fill="url(#'+id+'a)" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/>'
+      +'<path d="'+IN+'" fill="url(#'+id+'f)" stroke="'+ink+'" stroke-width="1.4"/>'
+      +'<g clip-path="url(#'+id+'c)"><rect x="0" y="0" width="100" height="110" fill="url(#'+id+'g)"/><path d="M0 0 H100 V40 Q50 58 0 36Z" fill="#fff" opacity=".16"/></g>'
+      +em+pips+'</svg>'+rkSpk2(t,s)+'</span>';
+  }
   function rkBadge(mi_,big){
     var o=rankOf(mi_),r=o.r,s=big>1?big:(big?42:22),c=r.col,lt=shade(c,.45),dk=shade(c,-.55),id='rk'+(rkUid++),i;
     if(r.t===7)return rkChal(r,s,id);
+    if(r.t<=6)return rkImg(o,r,s);
     var P=RKPAL[r.t],tx=s>=30,face=o.cs?'<circle cx="50" cy="50" r="40"':'<rect x="10" y="10" width="80" height="80" rx="11"',cp=o.cs?'<circle cx="50" cy="50" r="40"/>':'<rect x="10" y="10" width="80" height="80" rx="11"/>';
     var df='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+rkStops(P)+'</linearGradient><linearGradient id="'+id+'b" x1="1" y1="1" x2="0" y2="0">'+rkStops(P)+'</linearGradient><clipPath id="'+id+'c">'+cp+'</clipPath>'
       +(tx?'<filter id="'+id+'t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85 .035" numOctaves="2" seed="'+(r.t+3)+'"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.42"/><feComposite in2="SourceGraphic" operator="in"/></filter>':'')+'</defs>';
