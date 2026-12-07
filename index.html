@@ -149,6 +149,7 @@ body.co .menu,body.co .squad,body.co .go,body.co .slots,body.co .hint,body.co .b
 .pfh{position:relative;display:flex;gap:10px;align-items:stretch;padding:10px 10px 26px;border-radius:6px;background:linear-gradient(110deg,#ffc21a 0 38%,#23232b 38% 100%);border:2px solid #ffc21a}
 .pfav{position:relative;width:78px;height:78px;flex-shrink:0;border:3px solid #2b1a00;background:linear-gradient(#1f2a44,#0f1626);border-radius:6px}
 .pfav img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.tgv{display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:middle;flex-shrink:0}.tgv .vbadge{width:16px;height:16px;position:static;animation:none}
 .pfav .vbadge{position:absolute;right:-10px;top:-10px;width:30px;height:30px}
 .sl .nm,.fr[data-pf]{cursor:pointer}
 .pfi{flex:1;min-width:0;background:#e7e7ec;color:#1a1a22;border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
@@ -1253,7 +1254,7 @@ window.__bootA=function(){(function(){
   // ===== TOP GLOBAL (BR e CS): top 100, quem tem a patente mais alta fica em 1º =====
   var tgEl=document.createElement('div');tgEl.className='ui';tgEl.id='topg';tgEl.style.cssText='display:none;inset:0;z-index:7;pointer-events:none';
   document.getElementById('passe').insertAdjacentElement('afterend',tgEl);
-  var tgMode=0,tgData=[[],[]],tgMine=[0,0],tgMsg='',tgSent=['',''],tgT={v:[0,0],t:[0,0]};
+  var tgSeal={},tgMode=0,tgData=[[],[]],tgMine=[0,0],tgMsg='',tgSent=['',''],tgT={v:[0,0],t:[0,0]};
   try{var tgS=JSON.parse(localStorage.getItem('bf_tgt_'+((window.__ACC&&__ACC.sk)||''))||'null');if(tgS&&tgS.v&&tgS.t)tgT=tgS}catch(e){}
   function rkBadgeV(mi_,v){var ob=brPts,oc=csStars;try{if(mi_===1)csStars=v;else brPts=v;return rkBadge(mi_,28)}finally{brPts=ob;csStars=oc}}
   function tgPush(){
@@ -1278,6 +1279,9 @@ window.__bootA=function(){(function(){
       a.sort(function(p,q){return q.v-p.v||p.t-q.t});
       tgMine[i]=0;a.forEach(function(x,k){if(x.id===String(myId))tgMine[i]=k+1});
       tgData[i]=a.slice(0,100);tgMsg='';if(tgEl.style.display==='block')drawTg();
+      // selo de Verificado de cada um, direto do banco (não dá pra falsificar pelo ranking)
+      var need=tgData[i].filter(function(x){var c=tgSeal[x.id];return x.id!==String(myId)&&(!c||Date.now()-c.t>60000)});
+      if(need.length)Promise.all(need.map(function(x){return fetch(VDB_URL+'/selo/'+encodeURIComponent(x.id)+'.json').then(function(r){return r.ok?r.json():null}).then(function(k){tgSeal[x.id]={k:(typeof k==='string'&&VKS.indexOf(k)>=0)?k:null,t:Date.now()}}).catch(function(){})})).then(function(){if(tgEl.style.display==='block')drawTg()});
     }).catch(function(e){tgMsg=(e===401||e===403)?'O banco recusou ler: falta a regra "topglobal" no Firebase':'Sem conexão com o banco';if(tgEl.style.display==='block')drawTg()});
   }
   function drawTg(){
@@ -1285,9 +1289,9 @@ window.__bootA=function(){(function(){
     h+='<div style="display:flex;gap:6px;margin-bottom:8px">';[0,1].forEach(function(k){h+='<button class="mbtn" data-tg="'+k+'" style="flex:1;'+(k===i?'background:var(--yellow);color:#2b1a00':'')+'">'+MKEYS[k]+'</button>'});h+='</div><div class="pfsc">';
     if(tgMsg)h+='<div style="text-align:center;font-size:12px;opacity:.85;padding:14px">'+tgMsg+'</div>';
     else if(!a.length)h+='<div style="text-align:center;font-size:12px;opacity:.85;padding:14px">Ninguém no ranking ainda nesta temporada. Suba de patente para entrar!</div>';
-    a.forEach(function(x,k){var me=x.id===String(myId),cs=!!i;
+    a.forEach(function(x,k){var me=x.id===String(myId),cs=!!i,vk=me?kOf(myId):(tgSeal[x.id]&&tgSeal[x.id].k);
       h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 8px;margin-bottom:4px;border-radius:8px;background:'+(me?'#3b527f':'#1b2c4f')+';border:2px solid '+(me?'var(--yellow)':'transparent')+'"><div style="width:34px;text-align:center;font-weight:900;font-size:'+(k<3?18:13)+'px">'+(k<3?['🥇','🥈','🥉'][k]:k+1)+'</div>'+rkBadgeV(i,x.v)
-       +'<div style="flex:1;min-width:0;font-size:12px;line-height:1.3"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(me?String(myName):x.n)+'</b><span style="opacity:.8">'+RANKS[rankIdx(x.v,cs)].n+' · '+valTxt(x.v,cs)+'</span></div></div>'});
+       +'<div style="flex:1;min-width:0;font-size:12px;line-height:1.3"><b style="display:flex;align-items:center;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(me?String(myName):x.n)+'</span>'+(vk?'<span class="tgv">'+VNK(vk)+'</span>':'')+'</b><span style="display:block;opacity:.6;font-size:10px">ID '+esc(x.id)+'</span><span style="opacity:.8">'+RANKS[rankIdx(x.v,cs)].n+' · '+valTxt(x.v,cs)+'</span></div></div>'});
     h+='</div><div style="font-size:12px;text-align:center;padding-top:6px;font-weight:800">'+(tgMine[i]?(tgMine[i]<=100?'Você está em #'+tgMine[i]:'Sua posição: #'+tgMine[i]+' (fora do top 100)'):'Você ainda não está no ranking deste modo')+'</div></div>';
     tgEl.innerHTML=h;
   }
