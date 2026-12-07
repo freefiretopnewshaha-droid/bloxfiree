@@ -1414,8 +1414,23 @@ window.__bootA=function(){(function(){
     if(m===11)return 'Evento encerrado';
     return 'Até dia 10 de dezembro';
   }
-  function drawEv(){
+  // banner de abertura do evento Naruto (arte própria do BloxFire: texto grosso itálico dourado + olho da Nove Caudas + personagens do jogo)
+  function evHero(){
+    var ch='',ks=['banner_nrt_sakura','banner_nrt_sasuke','banner_nrt_naruto','banner_nrt_kakashi','banner_nrt_jiraya'];
+    ks.forEach(function(k,i){var im='';try{im=SKINS[k].items[0].img}catch(e){}if(!im)return;var c=i===2;
+      ch+='<img src="'+im+'" alt="" style="width:'+(c?'22%':'16%')+';aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:10px;border:2px solid '+(c?'#ffd24a':'#ffffff55')+';box-shadow:0 4px 14px #000a'+(c?',0 0 18px #ff8a1b':'')+';transform:translateY('+(c?'-10px':'0')+');pointer-events:none">'});
+    var T='font-family:Impact,\'Arial Black\',Arial,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:1.02;text-align:center;color:#ffd23a;letter-spacing:.5px;text-shadow:2px 2px 0 #7a2a00,-2px 2px 0 #7a2a00,2px -2px 0 #7a2a00,-2px -2px 0 #7a2a00,0 5px 0 #3a1200,0 0 18px #ff7a1a99';
+    var eye='<i style="position:absolute;top:30px;width:34%;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ff2a1a 0,#c4140c 55%,#5a0805 100%);box-shadow:0 0 26px #ff2a1a88;opacity:.55;pointer-events:none';
+    return '<div style="position:relative;overflow:hidden;border-radius:12px;border:2px solid #ffc21a;background:radial-gradient(ellipse 90% 70% at 50% 105%,#ffb02e 0,#e8650f 30%,#7a1c0a 62%,#1a0709 100%);padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px">'
+      +eye+';left:6%"><b style="position:absolute;left:50%;top:6px;width:6px;height:34px;margin-left:-3px;background:#14070a;border-radius:3px"></b></i>'
+      +eye+';right:6%"><b style="position:absolute;left:50%;top:6px;width:6px;height:34px;margin-left:-3px;background:#14070a;border-radius:3px"></b></i>'
+      +'<div style="position:relative;font-style:italic;font-weight:900;font-size:13px;letter-spacing:3px;color:#fff;text-shadow:0 2px 3px #000">BLOXFIRE <span style="color:#ffc21a">✕</span> NARUTO</div>'
+      +'<div style="position:relative;margin-top:34px;'+T+';font-size:clamp(24px,7vmin,40px)">A Nove Caudas está<br>prestes a invadir<br><span style="font-size:1.35em">BloxFire!</span></div>'
+      +'<div style="position:relative;display:flex;justify-content:center;align-items:flex-end;gap:1.5%;width:100%;margin-top:6px">'+ch+'</div>'
+      +'<div style="position:relative;font-size:12px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 2px 3px #000;background:#14070acc;border:1px solid #ffc21a;border-radius:20px;padding:3px 12px">🍥 '+(evOpen()?'O EVENTO NARUTO CHEGOU! Veja em Missões':'Evento Naruto a partir de 10/12')+'</div></div>'}
+  function drawEvTab(){
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">EVENTOS</div><button class="mbtn" id="evx">✕ Fechar</button></div><div class="pfsc">';
+    h+=evHero()+'<div style="height:10px"></div>';
     h+='<div class="evb"><div style="font-weight:900;font-style:italic;font-size:17px">🎄 EVENTO DE NATAL</div><div style="font-size:12px;font-weight:800;color:#ffe680">'+evInfo()+'</div></div>';
     h+='<div style="font-weight:800;font-size:13px;margin:10px 0 6px">Emotes de Natal <small style="opacity:.7">toque para ver</small></div><div class="evg">';
     EMO.forEach(function(m,i){h+='<div class="ems" data-em="'+i+'"><span>'+m.e+'</span>'+m.n+'</div>'});
@@ -1432,7 +1447,7 @@ window.__bootA=function(){(function(){
     if(t.id==='evx'){closePanel();return}
     playEmote(+t.getAttribute('data-em'));
   });
-  document.getElementById('evBtn').addEventListener('click',function(){openPanel(evEl);drawEv()});
+  document.getElementById('evBtn').addEventListener('click',function(){openPanel(evEl);drawEvTab()});
   // missões
   var missEl=document.getElementById('missoes');
   var MISS=[{id:'daily',daily:true,n:'📅 Login diário · todo dia 500 💎',rew:500,goal:1,p:1,c:false},{id:'br',n:'Ganhe 5 Booyah no BR Rank',rew:400,goal:5,p:0,c:false},{id:'cs',n:'Ganhe 5 Booyah no CS Rank',rew:500,goal:5,p:0,c:false},
