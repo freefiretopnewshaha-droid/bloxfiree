@@ -2478,7 +2478,11 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     {h:'76dd394d596b34dca3a16fdf98d454242a0c78adde4b843d3a66e55c38f90424',skin:'prancha_biscoito'},
     {h:'513ad2e7e2fe474f04ac177ec148af63603b6f3e81068573548d66fe8016777d',skin:'presente_set'},
     {h:'2ac0e75513a5c430aa6fcffd3fbcebdaa5b596a76b8a5901c81225742dde9447',skin:'ang_top'},
-    {h:'071dad0ceb9ad0557d6cfc8a3c885aea836360547bffb163474acde21fc5c638',skin:'prancha'}
+    {h:'071dad0ceb9ad0557d6cfc8a3c885aea836360547bffb163474acde21fc5c638',skin:'prancha'},
+    // códigos de DIAMANTES (cada um só 1 pessoa pega)
+    {h:'24a232f797dfd10d00a9a1c3e12b861a1bc8a6d897ac6233bead9b57f09df732',dia:500},
+    {h:'c5e7933f71a747d45f4b843beeed4727feb615bf95e3a898b363068c53fcbafd',dia:1000},
+    {h:'af063adc7958aa5d216e43b8f9910a72de4a7b4c2aa195701a47e37fd746b4aa',dia:1200}
   ];
   function sha256(s){
     s=unescape(encodeURIComponent(s));
@@ -2513,16 +2517,16 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
       +'<input id="cdin" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:2px;text-align:center;user-select:text;-webkit-user-select:text">'
       +'<button class="decolar" style="font-size:14px;padding:8px" id="cdok">RESGATAR</button>'
       +'<div id="cdmsg" style="font-size:13px;font-weight:800;min-height:36px"></div>'
-      +'<div style="font-size:11px;opacity:.75">Código certo = a skin chega na hora no seu Correio ✉. Cada código só pode ser resgatado uma vez.</div>'
+      +'<div style="font-size:11px;opacity:.75">Código certo = o prêmio chega na hora no seu Correio ✉. Cada código só pode ser resgatado uma vez.</div>'
       +(myId===OWNER_ID&&!VDB_URL?'<div style="font-size:11px;color:#ffd24a">⚠ (só o dono vê) Sem VDB_URL o código só trava neste aparelho. Ligue o banco para valer para todos.</div>':'')
       +'</div></div>';
   }
   function codGrant(e,hh){
-    var sk=SKINS[e.skin];codMark(hh);
-    var m={id:mailSeq++,from:'CÓDIGO',txt:'Você resgatou um código! Skin: '+sk.n,skin:e.skin,collected:false,read:false};
+    var sk=e.dia?null:SKINS[e.skin];codMark(hh);
+    var m=e.dia?{id:mailSeq++,from:'CÓDIGO',txt:'Você resgatou um código! '+e.dia+' diamantes',dia:e.dia,collected:false,read:false}:{id:mailSeq++,from:'CÓDIGO',txt:'Você resgatou um código! Skin: '+sk.n,skin:e.skin,collected:false,read:false};
     mails.unshift(m);mailBadge();
     var inp=document.getElementById('cdin');if(inp)inp.value='';
-    codSay('✅ Código certo! '+sk.n+' foi para o seu Correio',true);
+    codSay('✅ Código certo! '+(e.dia?'💎 '+e.dia+' diamantes':sk.n)+' foi para o seu Correio',true);
   }
   function codBtn(b){var o=document.getElementById('cdok');if(o){o.disabled=!b;o.textContent=b?'RESGATAR':'VERIFICANDO...'}}
   function codRedeem(){
@@ -2545,7 +2549,7 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
     if(e.id&&String(e.id)!==String(myId))return bad();
     codBad=0;
     if(codUsed().indexOf(hh)>=0){codSay('⚠️ Esse código já foi resgatado!');return}
-    if(!SKINS[e.skin]){codSay('Skin indisponível no momento');return}
+    if(!e.dia&&!SKINS[e.skin]){codSay('Skin indisponível no momento');return}
     if(!VDB_URL){codGrant(e,hh);return} // sem banco: só trava neste aparelho
     if(e.mode==='inf'){ // INFINITO: vários jogadores podem resgatar, cada um só 1 vez
       codBusy=true;codBtn(false);
