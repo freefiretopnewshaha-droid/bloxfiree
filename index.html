@@ -129,6 +129,50 @@ body.co .menu,body.co .squad,body.co .go,body.co .slots,body.co .hint,body.co .b
 .mdet input:not([type=checkbox]){padding:8px;border-radius:6px;border:0;font-size:14px}
 .matt{display:flex;align-items:center;gap:10px;background:#26395f;border:2px solid var(--yellow);border-radius:8px;padding:8px}
 .matt img{width:70px;height:88px;object-fit:contain}
+/* ===== CORREIO (visual novo: abas AVISO / SISTEMA, amarelo e preto) ===== */
+.cr{position:absolute;inset:0;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;pointer-events:auto;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.cr *{box-sizing:border-box}
+.cr button{font-family:inherit}
+.cr-top{height:44px;flex:0 0 auto;background:#000;border-bottom:1px solid #d9631a;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 0 14px}
+.cr-tabs{display:flex;gap:14px;align-items:flex-end;height:100%;padding-top:8px}
+.cr-tab{position:relative;width:188px;height:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 0 0 6px;font:italic 800 17px/1 "Barlow Condensed","Roboto Condensed","Oswald","Arial Narrow",Impact,sans-serif;letter-spacing:.4px;text-transform:uppercase;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:linear-gradient(#2c2c30,#141416);color:#fff}
+.cr-tab.on{background:linear-gradient(#ffd24a,#f7931e);color:#3a1d00}
+.cr-tab .cr-ic{font-size:21px;line-height:1;font-style:normal}
+.cr-tab .cr-dot{position:absolute;top:3px;right:11px;min-width:16px;height:16px;border-radius:8px;background:#e8261d;color:#fff;font:800 10px/16px Roboto,Arial,sans-serif;text-align:center;padding:0 4px;font-style:normal}
+.cr-title{display:flex;align-items:center;gap:16px;align-self:center;font:italic 800 24px/1 "Barlow Condensed","Roboto Condensed","Oswald","Arial Narrow",Impact,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+.cr-x{width:30px;height:30px;background:none;border:0;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center}
+.cr-body{flex:1;min-height:0;display:flex;gap:16px;padding:16px 18px 13px 18px}
+.cr-left{width:33%;min-width:210px;display:flex;flex-direction:column;min-height:0}
+.cr-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.cr-item{position:relative;flex:0 0 auto;height:68px;display:flex;align-items:center;gap:16px;padding:0 14px 0 22px;border:0;text-align:left;cursor:pointer;background:linear-gradient(#323232,#1c1c1c);color:#e9e9e9;border-left:4px solid #4a4a4a}
+.cr-item.new,.cr-item.on{background:linear-gradient(#ffd24a,#f7931e);color:#2b1400;border-left-color:#fff3b0}
+.cr-item.on{box-shadow:inset 0 0 0 2px #fff6c9}
+.cr-item svg{flex:0 0 auto;color:currentColor}
+.cr-gi{flex:0 0 auto;font-size:28px;width:34px;text-align:center;line-height:1}
+.cr-it{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cr-it b{font:700 15px/1.15 Roboto,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cr-it i{font:italic 800 13px/1 "Barlow Condensed","Roboto Condensed","Oswald","Arial Narrow",Impact,sans-serif}
+.cr-btns{display:flex;gap:8px;margin-top:6px;flex:0 0 auto}
+.cr-b{flex:1;height:44px;border:0;cursor:pointer;font:italic 800 16px/1 "Barlow Condensed","Roboto Condensed","Oswald","Arial Narrow",Impact,sans-serif;letter-spacing:.3px;text-transform:uppercase;color:#2b1400;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+.cr-b.g{background:linear-gradient(#efefef,#a8a8a8)}
+.cr-b.o{background:linear-gradient(#ffd24a,#f7931e)}
+.cr-b:disabled{filter:grayscale(1);opacity:.45;cursor:default}
+.cr-b:active:not(:disabled){filter:brightness(.9)}
+.cr-right{position:relative;flex:1;min-width:0;margin-bottom:33px;display:flex;flex-direction:column;background:#dddddb;overflow:hidden}
+.cr-right::after{content:'BLOX FIRE';position:absolute;right:5%;bottom:12%;font:900 78px/1 Roboto,Arial,sans-serif;letter-spacing:2px;color:rgba(0,0,0,.055);transform:rotate(-20deg);transform-origin:center;pointer-events:none;white-space:nowrap}
+.cr-hz{flex:0 0 15px;background:repeating-linear-gradient(135deg,#2b2b2b 0 8px,#dddddb 8px 16px)}
+.cr-doc{position:relative;z-index:1;flex:1;min-height:0;overflow:auto;padding:20px 32px 18px;color:#555;-webkit-overflow-scrolling:touch}
+.cr-dt{font:italic 500 19px/1.2 Roboto,Arial,sans-serif;color:#2e2e2e}
+.cr-hr{height:1px;background:#b4b4b2;margin:14px 0 14px}
+.cr-doc p{margin:0 0 11px;font:400 13.5px/1.45 Roboto,Arial,sans-serif;color:#595959}
+.cr-att{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;background:#fff1c9;border:2px solid #f5a30f;border-radius:4px;color:#3a2200}
+.cr-att img{width:56px;height:70px;object-fit:contain}
+.cr-att .big{font-size:38px;width:56px;text-align:center;line-height:1}
+.cr-att .cr-at{flex:1;font-weight:800;font-size:13px}
+.cr-att .cr-ok{font-size:12px;opacity:.75;font-weight:700}
+.cr-empty{color:#8a8a88;font-size:13px;padding:10px 0}
+.cr-lempty{color:#8d8d8d;font-size:13px;padding:6px 2px}
+.cr-doc input:not([type=checkbox]){width:100%;padding:8px;border-radius:4px;border:1px solid #b4b4b2;font-size:14px;margin-bottom:8px}
 .admb{background:#0008;color:#ffd24a;border:1px solid #ffd24a77;border-radius:4px;font-size:9px;font-weight:900;padding:2px 5px;cursor:pointer;letter-spacing:.5px}
 .music{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 42px);display:flex;gap:6px}
 .mbtn{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer}
@@ -1651,7 +1695,7 @@ window.__bootA=function(){(function(){
   function vdbMailPush(id,x,cb){if(!VDB_URL)return false;try{var o={txt:String(x.txt||'Presente do ADM').slice(0,80),from:String(x.from||'ADM').slice(0,20),t:Date.now()};if(x.dia>0)o.dia=Math.min(1e6,x.dia|0);if(x.skin)o.skin=String(x.skin);if(x.rm)o.rm=String(x.rm);fetch(VDB_URL+'/correio/'+encodeURIComponent(id)+'.json',{method:'POST',body:JSON.stringify(o)}).then(function(r){if(cb)cb(r.ok,r.status)},function(){if(cb)cb(false,0)});return true}catch(e){return false}}
   // texto com o resultado REAL do envio ao banco
   function sendResult(id,ok,st){return ok?'✅ Guardado no correio do ID '+id+'. Chega quando ele abrir o jogo':'❌ NÃO foi enviado: '+(st===401||st===403?'o banco recusou (regras do Firebase)':st?'erro '+st+' no banco':'sem conexão com o banco')}
-  function vdbMailPull(){if(!VDB_URL||!myId)return;try{fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object')return;var ok=false;try{if(g.rm){rmSkin(String(g.rm));ok=true}else{if(g.skin&&!SKINS[g.skin]){return}if(mails.some(function(x){return x.k===k})){ok=true}else{var m={k:k,id:mailSeq++,from:g.from||'ADM',txt:g.txt||'Presente!',skin:g.skin||null,collected:false,read:false};if(g.dia>0)m.dia=g.dia|0;mails.unshift(m);mailBadge();ok=true;try{say('🎁 Você recebeu uma mensagem! Veja no Correio')}catch(e){}}}}catch(e){}if(ok&&(!window.__saveNow||window.__saveNow())){fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'/'+k+'.json',{method:'DELETE'}).catch(function(){})}})}).catch(function(){})}catch(e){}}
+  function vdbMailPull(){if(!VDB_URL||!myId)return;try{fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object')return;var ok=false;try{if(g.rm){rmSkin(String(g.rm));ok=true}else{if(g.skin&&!SKINS[g.skin]){return}if(mails.some(function(x){return x.k===k})){ok=true}else{var m={k:k,id:mailSeq++,from:g.from||'ADM',txt:g.txt||'Presente!',skin:g.skin||null,collected:false,read:false,t:+g.t||Date.now()};if(g.dia>0)m.dia=g.dia|0;mails.unshift(m);mailBadge();ok=true;try{say('🎁 Você recebeu uma mensagem! Veja no Correio')}catch(e){}}}}catch(e){}if(ok&&(!window.__saveNow||window.__saveNow())){fetch(VDB_URL+'/correio/'+encodeURIComponent(myId)+'/'+k+'.json',{method:'DELETE'}).catch(function(){})}})}).catch(function(){})}catch(e){}}
   setTimeout(vdbMailPull,2500);setInterval(vdbMailPull,15000);
   // ===== MENSAGEM PARA TODOS: o ADM grava em /avisos e todo jogador recebe no Correio (só quem entrou antes do aviso) =====
   function avPush(x,cb){if(!VDB_URL)return false;try{var o={txt:String(x.txt||'Presente do ADM').slice(0,80),from:'ADM',t:Date.now()};if(x.dia>0)o.dia=Math.min(1e6,x.dia|0);if(x.skin)o.skin=String(x.skin);fetch(VDB_URL+'/avisos.json',{method:'POST',body:JSON.stringify(o)}).then(function(r){if(cb)cb(r.ok,r.status)},function(){if(cb)cb(false,0)});return true}catch(e){return false}}
@@ -1662,7 +1706,7 @@ window.__bootA=function(){(function(){
       Object.keys(all).forEach(function(k){var g=all[k];if(!g||typeof g!=='object'||seen.indexOf(k)>=0)return;
         if(g.skin&&!SKINS[g.skin])return; // jogo desatualizado: tenta de novo depois
         seen.push(k);if((+g.t||0)<join)return;
-        var m={k:'av'+k,id:mailSeq++,from:String(g.from||'ADM').slice(0,20),txt:String(g.txt||'').slice(0,80),skin:g.skin||null,collected:false,read:false};if(g.dia>0)m.dia=Math.min(1e6,g.dia|0);
+        var m={k:'av'+k,id:mailSeq++,from:String(g.from||'ADM').slice(0,20),txt:String(g.txt||'').slice(0,80),skin:g.skin||null,collected:false,read:false,t:+g.t||Date.now()};if(g.dia>0)m.dia=Math.min(1e6,g.dia|0);
         mails.unshift(m);got++});
       if(got){mailBadge();try{say('📢 Mensagem nova no Correio!')}catch(e){}}
       try{localStorage.setItem(SK,JSON.stringify(seen.slice(-60)))}catch(e){}if(got&&window.__saveNow)window.__saveNow()}).catch(function(){})}catch(e){}}
@@ -2782,55 +2826,128 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
   };
   Object.keys(XSHOP).forEach(function(k){XSHOP[k].list=XSHOP[k].list.filter(Boolean);SHOP[k]=XSHOP[k]});
 
-  var mails=[];
-  function mailBadge(){var n=mails.filter(function(m){return !m.read||((m.skin||m.dia)&&!m.collected)}).length,b=document.getElementById('mailN');b.textContent=n;b.style.display=n?'':'none'}
+  var mails=[],mailTab='av';
+  var WELCOME_TXT='Parabéns! Você é um dos jogadores privilegiados que têm acesso ao Blox Fire antes de todo mundo.\nObrigado por fazer parte desta fase e por ajudar a construir o jogo com a gente.\nEm alguns dias você vai receber, aqui no correio, novidades e recompensas.\nBom jogo!';
+  // Regra das abas: o que traz diamante / skin / qualquer presente vai para SISTEMA; mensagem só de texto vai para AVISO
+  function mailCat(m){return m.cat||((m.skin||m.dia)?'sys':'av')}
+  function mailPend(m){return !m.read||((m.skin||m.dia)&&!m.collected)}
+  function mailTitle(m){
+    if(m.title)return String(m.title);
+    if(mailCat(m)==='sys'){var p=[];if(m.skin&&SKINS[m.skin])p.push(SKINS[m.skin].n);if(m.dia)p.push(m.dia+' diamantes');return p.length?p.join(' + '):('Presente de '+m.from)}
+    return m.from==='ADM'?'Aviso do ADM':'Mensagem de '+m.from;
+  }
+  function mailAge(m){var s=Math.max(0,Date.now()-(m.t||Date.now()))/1000;if(s<60)return 'agora';if(s<3600)return Math.floor(s/60)+'min';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d'}
+  function mailBadge(){
+    mails.forEach(function(m){if(!m.t)m.t=Date.now()});
+    var n=mails.filter(mailPend).length,b=document.getElementById('mailN');b.textContent=n;b.style.display=n?'':'none';
+  }
+  var CR_ENV='<svg viewBox="0 0 34 24" width="30" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="30" height="20" rx="1"/><path d="M2 3l15 11L32 3M2 21l11-9M32 21l-11-9"/><circle cx="17" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
+  var CR_X='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 3L21 21M21 3L3 21" stroke="#ffc21a" stroke-width="3.6" stroke-linecap="square"/></svg>';
   function drawMail(){
-    var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">CORREIO</div><span class="chip">ID '+myId+'</span><button class="mbtn" id="mx">✕ Fechar</button></div>';
+    var lst=mails.filter(function(m){return mailCat(m)===mailTab}).sort(function(a,b){return (b.t||0)-(a.t||0)});
+    var cur=lst.filter(function(x){return x.id===mailSel})[0];
+    if(!cur&&lst.length&&mailView!=='send'){cur=lst[0];mailSel=cur.id}
+    if(cur&&!cur.read){cur.read=true;mailBadge()}
+    function pend(c){return mails.filter(function(m){return mailCat(m)===c&&mailPend(m)}).length}
+    function tab(k,ic,nm){var n=pend(k);return '<button class="cr-tab'+(mailTab===k?' on':'')+'" data-tab="'+k+'">'+ic+'<span>'+nm+'</span>'+(n?'<em class="cr-dot">'+(n>9?'9+':n)+'</em>':'')+'</button>'}
+    var h='<div class="cr"><div class="cr-top"><div class="cr-tabs">'
+      +tab('av','<span class="cr-ic">📢</span>','AVISO')+tab('sys',CR_ENV,'SISTEMA')
+      +'</div><div class="cr-title">CORREIO<button class="cr-x" id="mx" aria-label="Fechar">'+CR_X+'</button></div></div><div class="cr-body">';
+    // coluna da esquerda: lista + botões
+    h+='<div class="cr-left"><div class="cr-list">';
+    if(!lst.length)h+='<div class="cr-lempty">Nenhuma mensagem</div>';
+    lst.forEach(function(m){
+      h+='<button class="cr-item'+(m.id===mailSel?' on':'')+(mailPend(m)&&m.id!==mailSel?' new':'')+'" data-m="'+m.id+'">'
+        +((m.skin||m.dia)?'<span class="cr-gi">🎁</span>':CR_ENV)
+        +'<span class="cr-it"><b>'+esc(mailTitle(m))+'</b><i>'+mailAge(m)+'</i></span></button>';
+    });
+    var anyRew=mails.some(function(m){return (m.skin||m.dia)&&!m.collected});
+    h+='</div><div class="cr-btns"><button class="cr-b g" id="mdel"'+(lst.length?'':' disabled')+'>APAGAR TUDO</button><button class="cr-b o" id="mcolall"'+(anyRew?'':' disabled')+'>COLETAR TUDO</button></div></div>';
+    // painel da direita: mensagem aberta
+    h+='<div class="cr-right"><div class="cr-hz"></div><div class="cr-doc">';
     if(mailView==='send'){
-      h+='<div class="mdet" style="gap:10px"><div style="font-weight:800;font-size:13px">Enviar mensagem</div><input id="mid" placeholder="ID do jogador" inputmode="numeric" maxlength="12"><input id="mtx" placeholder="Mensagem" maxlength="80"><label style="font-size:12px"><input type="checkbox" id="msk" checked> 🎁 Anexar skin Papai Noel</label><button class="decolar" style="font-size:14px;padding:8px" id="msend">ENVIAR</button><div style="font-size:11px;opacity:.75">Chega para qualquer ID quando o banco (VDB_URL) estiver ligado.</div></div></div>';
+      h+='<div class="cr-dt">Enviar mensagem</div><div class="cr-hr"></div><input id="mid" placeholder="ID do jogador" inputmode="numeric" maxlength="12"><input id="mtx" placeholder="Mensagem" maxlength="80"><label style="font-size:12px;display:block;margin-bottom:8px"><input type="checkbox" id="msk" checked> 🎁 Anexar skin Papai Noel</label><button class="decolar" style="font-size:14px;padding:8px 18px" id="msend">ENVIAR</button>';
+    }else if(!cur){
+      h+='<div class="cr-empty">Nenhuma mensagem</div>';
     }else{
-      h+='<div class="cfb"><div class="cfn" style="width:42%">';
-      if(!mails.length)h+='<div class="cfm">Nenhuma mensagem</div>';
-      mails.forEach(function(m){h+='<div class="mrow'+(m.id===mailSel?' on':'')+(!m.read?' new':'')+'" data-m="'+m.id+'"><span style="font-size:18px">'+(m.skin||m.dia?'🎁':'✉')+'</span><span style="flex:1">'+esc(m.from)+'<br><small style="opacity:.7;font-weight:600">'+esc(m.txt.slice(0,26))+'...</small></span></div>'});
-      h+='</div><div class="mdet">';
-      var m=mails.filter(function(x){return x.id===mailSel})[0];
-      if(!m)h+='<div style="opacity:.7;font-size:13px">Toque numa mensagem para abrir</div>';
-      else{
-        h+='<div style="font-weight:800">De: '+esc(m.from)+'</div><div style="font-size:13px">'+esc(m.txt)+'</div>';
-        if(m.dia){h+='<div class="matt"><div style="font-size:40px;width:70px;text-align:center">💎</div><div style="flex:1;font-weight:800;font-size:13px">🎁 '+m.dia+' diamantes</div>'+(m.collected?'<span style="font-size:12px;opacity:.8">Coletado</span>':'<button class="decolar" style="font-size:14px;padding:8px 14px" id="mcol">COLETAR</button>')+'</div>'}
-        if(m.skin){var sk=SKINS[m.skin];h+='<div class="matt"><img src="'+sk.pic()+'" alt=""><div style="flex:1;font-weight:800;font-size:13px">🎁 '+sk.n+'</div>'+(m.collected?'<span style="font-size:12px;opacity:.8">Coletado</span>':'<button class="decolar" style="font-size:14px;padding:8px 14px" id="mcol">COLETAR</button>')+'</div>'}
-      }
-      h+='</div></div></div>';
+      h+='<div class="cr-dt">'+esc(mailTitle(cur))+'</div><div class="cr-hr"></div>';
+      String(cur.txt||'').split('\n').forEach(function(p){if(p.trim())h+='<p>'+esc(p)+'</p>'});
+      var gotD=cur.collected||cur.cd,gotS=cur.collected||cur.cs,btn='<button class="decolar" style="font-size:14px;padding:8px 14px" id="mcol">COLETAR</button>';
+      if(cur.dia){h+='<div class="cr-att"><div class="big">💎</div><div class="cr-at">🎁 '+cur.dia+' diamantes</div>'+(gotD?'<span class="cr-ok">Coletado</span>':btn)+'</div>';if(!gotD)btn=''}
+      if(cur.skin&&SKINS[cur.skin]){var sk=SKINS[cur.skin];h+='<div class="cr-att"><img src="'+sk.pic()+'" alt=""><div class="cr-at">🎁 '+esc(sk.n)+'</div>'+(gotS?'<span class="cr-ok">Coletado</span>':btn)+'</div>'}
     }
+    h+='</div><div class="cr-hz"></div></div></div></div>';
+    var l0=mailEl.querySelector('.cr-list'),st=l0?l0.scrollTop:0;
     mailEl.innerHTML=h;
+    var l1=mailEl.querySelector('.cr-list');if(l1)l1.scrollTop=st;
+  }
+  // coleta os presentes de UMA mensagem (diamantes e/ou skin). Devolve o texto para mostrar
+  function collectOne(m){
+    if(!m||m.collected||!(m.skin||m.dia))return '';
+    var out=[],lock='';
+    if(m.dia&&!m.cd){setDia(diamonds+m.dia);m.cd=true;out.push('💎 +'+m.dia+' diamantes')}
+    if(m.skin&&!m.cs){
+      var sk=SKINS[m.skin];
+      if(!sk){m.cs=true}
+      else if(sk.vOnly&&!window.__vRaw()){lock='🔒 Banner exclusivo para Verificados'}
+      else{
+        var had=sk.items.every(function(it){return items.some(function(o){return o.id===it.id})});
+        if(!had)sk.items.forEach(function(it){if(!items.some(function(o){return o.id===it.id})){items.push(it);regDeco(it)}});
+        m.cs=true;out.push(had?'Você já tinha essa skin':'🎁 '+sk.n+' coletada! Veja no Cofre ou em Armas');
+      }
+    }
+    if((!m.dia||m.cd)&&(!m.skin||m.cs))m.collected=true;
+    return out.concat(lock?[lock]:[]).join(' · ');
   }
   function collect(){
-    var m=mails.filter(function(x){return x.id===mailSel})[0];if(!m||!(m.skin||m.dia)||m.collected)return;if(m.dia){setDia(diamonds+m.dia);m.collected=true;say('💎 +'+m.dia+' diamantes');mailBadge();drawMail();return}
-    var sk=SKINS[m.skin];if(sk.vOnly&&!window.__vRaw()){say('🔒 Banner exclusivo para Verificados');return}
-    var had=sk.items.every(function(it){return items.some(function(o){return o.id===it.id})});
-    if(!had)sk.items.forEach(function(it){if(!items.some(function(o){return o.id===it.id})){items.push(it);regDeco(it)}});
-    m.collected=true;say(had?'Você já tinha essa skin':'🎁 '+sk.n+' coletada! Veja no Cofre ou em Armas');
+    var m=mails.filter(function(x){return x.id===mailSel})[0],s=collectOne(m);
+    if(s)say(s,2200);
     mailBadge();drawMail();
+  }
+  function collectAll(){
+    var n=0,left=0;
+    mails.forEach(function(m){if((m.skin||m.dia)&&!m.collected){collectOne(m);if(m.collected)n++;else left++}});
+    if(n)say('🎁 '+n+' presente'+(n>1?'s':'')+' coletado'+(n>1?'s':'')+(left?' · '+left+' bloqueado'+(left>1?'s':'')+' (só para Verificados)':''),2600);
+    else if(left)say('🔒 Banner exclusivo para Verificados');
+    else say('Nada para coletar');
+    mailBadge();drawMail();try{window.__saveNow&&window.__saveNow()}catch(e){}
+  }
+  // apaga as mensagens da aba aberta (presentes que ainda não foram coletados ficam guardados)
+  function delAll(){
+    var keep=[],n=0,pend=0;
+    mails.forEach(function(m){if(mailCat(m)!==mailTab)keep.push(m);else if((m.skin||m.dia)&&!m.collected){keep.push(m);pend++}else n++});
+    if(!n){say(pend?'Colete os presentes antes de apagar':'Nenhuma mensagem para apagar');return}
+    mails=keep;mailSel=null;mailBadge();drawMail();
+    say('🗑 '+n+' mensagem'+(n>1?'s':'')+' apagada'+(n>1?'s':'')+(pend?' · presentes não coletados foram mantidos':''),2400);
+    try{window.__saveNow&&window.__saveNow()}catch(e){}
   }
   function sendMail(){
     var id=document.getElementById('mid').value.trim(),tx=document.getElementById('mtx').value.trim(),sk=document.getElementById('msk').checked;
     if(!id){say('Digite o ID do jogador');return}
     if(id===myId){
-      var m={id:Date.now(),from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null,collected:false,read:false};
-      mails.unshift(m);mailSel=m.id;mailView='list';say('Enviado! Chegou na sua caixa');mailBadge();drawMail();
+      var m={id:Date.now(),from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null,collected:false,read:false,t:Date.now()};
+      mails.unshift(m);mailSel=m.id;mailTab=mailCat(m);mailView='list';say('Enviado! Chegou na sua caixa');mailBadge();drawMail();
     }else{if(VDB_URL){say('Enviando…');vdbMailPush(id,{from:'Dono',txt:tx||'Presente!',skin:sk?'santa':null},function(ok,st){say(sendResult(id,ok,st),4000)})}else say('ID '+id+': ainda não recebe, falta colocar o link do banco (VDB_URL)')}
   }
   mailEl.addEventListener('click',function(e){
-    var t=e.target.closest('#mx,#mws,#mcol,#msend,[data-m]');if(!t)return;
+    var t=e.target.closest('#mx,#mws,#mcol,#mcolall,#mdel,#msend,[data-tab],[data-m]');if(!t)return;
     if(t.id==='mx'){closePanel();return}
     if(t.id==='mws'){mailView=mailView==='send'?'list':'send';drawMail();return}
     if(t.id==='mcol'){collect();return}
+    if(t.id==='mcolall'){collectAll();return}
+    if(t.id==='mdel'){delAll();return}
     if(t.id==='msend'){sendMail();return}
+    if(t.getAttribute('data-tab')){mailTab=t.getAttribute('data-tab');mailSel=null;mailView='list';drawMail();return}
     mailSel=+t.getAttribute('data-m');
     mails.forEach(function(m){if(m.id===mailSel)m.read=true});
     mailBadge();drawMail();
   });
-  document.getElementById('mailBtn').addEventListener('click',function(){mailView='list';openPanel(mailEl);drawMail()});
+  document.getElementById('mailBtn').addEventListener('click',function(){
+    mailView='list';mailSel=null;
+    var pa=mails.some(function(m){return mailCat(m)==='av'&&mailPend(m)}),ps=mails.some(function(m){return mailCat(m)==='sys'&&mailPend(m)});
+    mailTab=(!pa&&ps)?'sys':'av';
+    openPanel(mailEl);drawMail();
+  });
   mailBadge();
   // ===== MENU DE CÓDIGO: o jogador digita o código e a skin vai direto pro CORREIO. Cada código vale UMA vez só (para todos os jogadores) =====
   // Aqui ficam só as "impressões digitais" (hash) dos códigos: ninguém consegue descobrir o código lendo o arquivo.
@@ -3222,6 +3339,9 @@ animePants=function(g,v){_P(g,v);var k=v.k,B=BX(g);
           try{var WK='bf_welcome_'+KEY;if(!localStorage.getItem(WK)){localStorage.setItem(WK,'1');setDia(diamonds+1000);setTimeout(function(){try{say('🎉 Bem-vindo! Você ganhou 1000 💎 de bônus',5000)}catch(e){}},2500)}}catch(e){}
         }
       }catch(e){console.error('Falha ao carregar o progresso',e);return} // não sobrescreve um salvamento que não carregou
+      // Mensagem de boas-vindas no correio (aba AVISO), só uma vez por conta
+      try{var WKm='bf_wm_'+myId;if(!localStorage.getItem(WKm)){localStorage.setItem(WKm,'1');
+        if(!mails.some(function(x){return x.k==='welcome'})){mails.push({k:'welcome',id:mailSeq++,from:'Blox Fire',title:'Bem-vindo ao Blox Fire!',txt:WELCOME_TXT,cat:'av',t:(+localStorage.getItem('bf_avj_'+myId)||Date.now()),collected:false,read:false});mailBadge()}}}catch(e){}
       var warned=false;
       function save(){
         if(spinning)return; // só salva o giro depois de sair o resultado
