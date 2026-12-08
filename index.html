@@ -3445,7 +3445,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     window.FFG={
       abil:function(){return window.__labGet?window.__labGet():{}},emotes:function(){return emEq().map(function(m){return{e:m.e,n:m.n,tf:m.tf,i:m.i,id:m.id}})},emoteInfo:function(id){var m=EML.filter(function(x){return x.id===id})[0];return m?{e:m.e,n:m.n,tf:m.tf,i:m.i,id:m.id}:null},tf:tfApply,puff:fxPuff,
       myEq:function(){return Object.keys(eq).filter(function(k){return eq[k]})},
-      avatar:function(list){if(list)return withEq(list,function(){var r=window.FFG.avatar();r.root.traverse(function(o){if(o.material)o.material=o.material.clone()});return r});
+      avatar:function(list){if(list)return withEq(list,function(){var r=window.FFG.avatar();r.root.traverse(function(o){if(o.material)o.material=Array.isArray(o.material)?o.material.map(function(m){return m.clone()}):o.material.clone()});return r});
         var cl=hero.clone(true),want=[legL,legR,armL,armR,iceFx,zapFx,pcFx],bd=eqOf('prancha'),go=eqOf('gelo');
         var iB=want.length;want.push(bd&&decoG[bd.id]||null);var iG=want.length;want.push(go&&decoG[go.id]||null);
         var res=[];(function w(a,b){var i=want.indexOf(a);if(i>=0)res[i]=b;for(var k=0;k<a.children.length;k++)w(a.children[k],b.children[k])})(hero,cl);
