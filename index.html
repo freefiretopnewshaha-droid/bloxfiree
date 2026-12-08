@@ -1025,7 +1025,7 @@ window.__bootA=function(){(function(){
   function drawRoyale(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.ban){drawBan(_T);return}if(_T&&_T.nrt){drawNrt(_T);return}drawRoyale0()}
   function drawRoyale0(){
     if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto">';
     h+='<div style="font-weight:800;font-size:14px">'+T.n+'</div><div style="font-size:11px;opacity:.8;text-align:center">'+T.d+'</div><div class="ring">';
     RING.forEach(function(p,i){h+='<div class="rt'+(i===cur?' hl':'')+'" style="grid-row:'+p[0]+';grid-column:'+p[1]+'">'+(i===santaTile?'<img src="'+T.pic()+'" alt="">':T.f)+'</div>'});
@@ -2756,7 +2756,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     var open=nrtOpen(),st=nrtGet(),all=NRT_PR.every(nrtHas),free=!st.u,ban='';
     try{ban=SKINS.banner_nrt_naruto.items[0].img}catch(e){}
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
     h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#ffc21a">TOKEN NARUTO</div>';
     if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:64px;object-fit:cover;border-radius:6px;pointer-events:none">';
@@ -2773,7 +2773,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     if(!all)h+='<div style="font-size:11px;font-weight:800;text-align:center">Cada prêmio sai aleatório: '+Math.round(NRT_CHANCE*100)+'% de chance por giro</div>';
     h+='</div></div></div>';
     royaleEl.innerHTML=h}
-  TK.unshift({s:'Naruto',n:'Token Royale Naruto',price:NRT_COST,nrt:true,d:'',f:'🍥',pic:function(){return SKINS.anime_naruto.pic()},own:function(){return NRT_PR.every(nrtHas)},give:function(){return ''}});
+  TK.unshift({s:'Torre de Tokens Naruto',n:'Torre de Tokens Naruto',price:NRT_COST,nrt:true,d:'',f:'🍥',pic:function(){return SKINS.anime_naruto.pic()},own:function(){return NRT_PR.every(nrtHas)},give:function(){return ''}});
   // ===== TOKEN ROYALE BANDERÃO (emote do bandeirão) =====
   // Bandeira grande marrom (claro e escuro) com caveira no meio e cabo embaixo.
   // Como ganhar: juntar os 3 tokens (Caveira, Tecido e Cabo). Cada giro custa BAN_COST 💎 e o token que sai é aleatório.
@@ -2922,7 +2922,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     var st=banGet(),all=banAll(),own=banOwn(),pic='',got=BAN_TK.filter(banHas).length;
     try{pic=thumb(EM_BAN)}catch(e){}
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
     h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#e0a458">TOKEN BANDERÃO</div>';
     if(pic)h+='<img src="'+pic+'" alt="" style="height:84px;object-fit:contain;pointer-events:none">';
@@ -2973,7 +2973,7 @@ function ttPlay(n){
 function drawTT(){
   var stt=ttState(),open=stt===1,st=ttGet(),done=st.got.length>=5,pic=fPic();
   var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-  TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+(k.tt&&!open?' 🔒':'')+'</button>'});
+  TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+(k.tt&&!open?' 🔒':'')+'</button>'});
   h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
   h+='<div style="font-weight:900;font-style:italic;font-size:22px;color:#ffc21a;line-height:1">TORRE DE TOKENS</div>';
   h+='<div style="font-size:11px;opacity:.85;text-align:center">Faça tentativas para conseguir Tokens <span style="color:#3fd49a">⬢</span> e subir a torre. O prêmio do andar 5 é o Punho Chidori!</div>';
@@ -2997,6 +2997,53 @@ drawRoyale=function(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.tt)
 royaleEl.addEventListener('click',function(e){var t=e.target.closest('#tt1,#tt5');if(!t||t.disabled)return;ttPlay(t.id==='tt1'?1:5)});
 TK.unshift({s:'Torre de Tokens Punho Chidori',n:'Torre de Tokens',price:TT_C1,tt:true,d:'',f:'⚡',pic:function(){return fPic()},own:fHas,give:function(){return ''}});
 })();
+/*TORRE DE TOKENS NARUTO (no lugar do Token Royale Naruto): 5 andares, liberada a partir de 10/12/2026*/
+(function(){
+var NT_T=[{n:'Blusa da Akatsuki',sk:['akt_top'],ic:'☁️'},{n:'Máscara do Óbito',sk:['ob_mask'],ic:'🎭'},{n:'Banner Naruto',sk:['banner_nrt_naruto'],ic:'🏷️'},{n:'Emote Nove Caudas',sk:['em_kyuubi'],ic:'🦊'},{n:'Naruto + Emote de Capa',sk:['anime_naruto','em_capa'],ic:'🍥'}];
+function ntHas(i){return NT_T[i].sk.every(function(k){var s=SKINS[k];return !s||s.items.every(function(it){return items.some(function(x){return x.id===it.id})})})}
+function ntDone(){for(var i=0;i<5;i++)if(!ntHas(i))return false;return true}
+function ntPic(i){try{return SKINS[NT_T[i].sk[0]].pic()||''}catch(e){return ''}}
+function ntClaim(i){if(ntHas(i))return '';nrtGive({sk:NT_T[i].sk});return NT_T[i].n}
+nrtPlay=function(n){
+  if(spinning||!nrtOpen()||ntDone())return;
+  var st=nrtGet(),free=(n===1&&!st.u),cost=free?0:NRT_COST*n;
+  if(diamonds<cost){nrtMsg='Diamantes insuficientes';drawRoyale();return}
+  if(cost)setDia(diamonds-cost);if(free)st.u=1;
+  spinning=true;nrtMsg='Girando...';drawRoyale();
+  setTimeout(function(){
+    var done=0,tk=0,rw=[];
+    for(var i=0;i<n;i++){if(ntDone())break;done++;
+      if(Math.random()<NRT_CHANCE){st.tok=Math.min(5,(st.tok|0)+1);tk++;var g=ntClaim(st.tok-1);if(g)rw.push(g)}}
+    if(!free&&done<n)setDia(diamonds+(n-done)*NRT_COST);
+    nrtSet(st);spinning=false;
+    nrtMsg=(tk?('⬢ +'+tk+' Token'+(tk>1?'s':'')+'! '):'')+(rw.length?('🎁 Você ganhou: '+rw.join(' + ')+'. Está no seu COFRE.'):(tk?'':'Poxa, não veio nada. Tente de novo!'));
+    if(rw.length)say(nrtMsg,3500);
+    drawRoyale()},700)};
+drawNrt=function(T){
+  var open=nrtOpen(),st=nrtGet(),tk=st.tok|0,done=ntDone(),free=!st.u,ban='';
+  try{ban=SKINS.banner_nrt_naruto.items[0].img}catch(e){}
+  var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+  TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt?'':'Token ')+k.s+(k.nrt&&!open?' 🔒':'')+(k.tt&&!open?' 🔒':'')+'</button>'});
+  h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
+  h+='<div style="font-weight:900;font-style:italic;font-size:20px;color:#ffc21a;line-height:1">TORRE DE TOKENS NARUTO</div>';
+  if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:64px;object-fit:cover;border-radius:6px;pointer-events:none">';
+  h+='<div style="font-size:11px;opacity:.85;text-align:center">Faça tentativas para conseguir Tokens <span style="color:#3fd49a">⬢</span>. Cada Token sobe um andar da torre e entrega o prêmio dele. No topo: Naruto completo!</div>';
+  h+='<div style="font-size:11px;font-weight:800;text-align:center">Tokens: '+Math.min(5,tk)+'/5 · Token: '+Math.round(NRT_CHANCE*100)+'% por tentativa</div>';
+  var dis=(!open||spinning||done)?' disabled':'';
+  h+='<div style="display:flex;gap:8px;width:100%;margin-top:2px">';
+  h+='<button class="decolar" id="n1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff;box-shadow:0 3px 0 #0f3f80">1 TENTATIVA<br>'+(free?'GRÁTIS':'💎 '+NRT_COST)+'</button>';
+  h+='<button class="decolar" id="n5"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">5 TENTATIVAS<br>💎 '+(NRT_COST*5)+'</button></div>';
+  h+='<div style="font-size:12px;min-height:16px;text-align:center">'+(!open?'🔒 Disponível a partir de 10/12':done?'✅ Você já tem todos os prêmios!':nrtMsg)+'</div>';
+  h+='</div>';
+  h+='<div style="position:relative;width:132px;flex:none;display:flex;flex-direction:column;gap:5px;padding:2px 0"><div style="position:absolute;right:21px;top:14px;bottom:14px;width:5px;border-radius:3px;background:linear-gradient(#ffd24a,#e0a010)"></div>';
+  for(var i=4;i>=0;i--){var t=NT_T[i],got=ntHas(i),next=(i===tk&&!got),pic=ntPic(i);
+    var ic=pic?'<img src="'+pic+'" alt="" style="height:26px;max-width:100%;object-fit:contain;pointer-events:none">':'<span style="font-size:20px">'+t.ic+'</span>';
+    h+='<div style="display:flex;align-items:center;gap:6px;position:relative"><div style="flex:1;min-width:0;height:48px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:900;text-align:center;line-height:1.1;background:'+(i===4?'linear-gradient(#b8323a,#7a1d24)':'#26395f')+';border:2px solid '+(next?'#ffc21a':got?'#3fd49a':'#3b527f')+(got?';opacity:.75':'')+'">'+ic+'<div>'+(got?'<span style="color:#7dffc4">RECEBIDO</span>':t.n)+'</div></div>';
+    h+='<div style="width:34px;flex:none;display:flex;align-items:center;gap:3px;font-weight:900;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;background:#ffd24a;border:2px solid #fff6c9;margin-left:-2px"></span><span><span style="color:#3fd49a;font-size:11px">⬢</span>'+(i+1)+'</span></div></div>'}
+  h+='</div></div></div>';
+  royaleEl.innerHTML=h};
+})();
+
 
   function flower(g,x,y,z,pc){var dz=z>0?1:-1;box(.1,.1,.05,0xffd23a,x,y,z,g);[[.11,0],[-.11,0],[0,.11],[0,-.11]].forEach(function(o){box(.11,.11,.04,pc,x+o[0],y+o[1],z-dz*.005,g)})}
   var XSHOP={
