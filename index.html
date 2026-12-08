@@ -1025,7 +1025,7 @@ window.__bootA=function(){(function(){
   function drawRoyale(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.ban){drawBan(_T);return}if(_T&&_T.nrt){drawNrt(_T);return}drawRoyale0()}
   function drawRoyale0(){
     if(tok>=TKL().length)tok=0;var T=TKL()[tok],o=T.own(),h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto">';
     h+='<div style="font-weight:800;font-size:14px">'+T.n+'</div><div style="font-size:11px;opacity:.8;text-align:center">'+T.d+'</div><div class="ring">';
     RING.forEach(function(p,i){h+='<div class="rt'+(i===cur?' hl':'')+'" style="grid-row:'+p[0]+';grid-column:'+p[1]+'">'+(i===santaTile?'<img src="'+T.pic()+'" alt="">':T.f)+'</div>'});
@@ -2756,7 +2756,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     var open=nrtOpen(),st=nrtGet(),all=NRT_PR.every(nrtHas),free=!st.u,ban='';
     try{ban=SKINS.banner_nrt_naruto.items[0].img}catch(e){}
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
     h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#ffc21a">TOKEN NARUTO</div>';
     if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:64px;object-fit:cover;border-radius:6px;pointer-events:none">';
@@ -2922,7 +2922,7 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     var st=banGet(),all=banAll(),own=banOwn(),pic='',got=BAN_TK.filter(banHas).length;
     try{pic=thumb(EM_BAN)}catch(e){}
     var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
-    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">Token '+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
+    TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+'</button>'});
     h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
     h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#e0a458">TOKEN BANDERÃO</div>';
     if(pic)h+='<img src="'+pic+'" alt="" style="height:84px;object-fit:contain;pointer-events:none">';
@@ -2940,6 +2940,64 @@ Object.keys(NK).forEach(function(k){['torso','torsoB','armL','armR','armLb','arm
     h+='</div></div></div>';
     royaleEl.innerHTML=h}
   TK.splice(1,0,{s:'Banderão',n:'Token Royale Banderão',price:BAN_COST,ban:true,d:'',f:'🏴‍☠️',pic:function(){return thumb(EM_BAN)},own:banOwn,give:function(){return ''}});
+/*TORRE DE TOKENS: disponivel so no dia 15/12/2026. 5 andares, Punho Chidori no andar 5. 1% punho antecipado, 2% token por tentativa*/
+(function(){
+var TT_OPEN=new Date(2026,11,15),TT_END=new Date(2026,11,16),TT_C1=9,TT_C5=39,TT_FIST=0.01,TT_TOK=0.02,ttMsg='';
+var TT_T=[{n:'20 Diamantes',ic:'💎',dia:20},{n:'500 Moedas',ic:'🪙',coin:500},{n:'50 Diamantes',ic:'💎',dia:50},{n:'1000 Moedas',ic:'🪙',coin:1000},{n:'Punho Chidori',fist:true}];
+function ttState(){var n=Date.now();return n<TT_OPEN.getTime()?0:(n<TT_END.getTime()?1:2)}
+function ttKey(){return 'bf_tt_'+(typeof myId!=='undefined'?myId:'')}
+function ttGet(){try{var o=JSON.parse(localStorage.getItem(ttKey())||'{}')||{};o.tok=o.tok|0;o.got=o.got||[];return o}catch(e){return{tok:0,got:[]}}}
+function ttSet(o){try{localStorage.setItem(ttKey(),JSON.stringify(o))}catch(e){}}
+function fItem(){try{return SKINS.punho_chidori.items[0]}catch(e){return null}}
+function fHas(){var f=fItem();return !!f&&items.some(function(i){return i.id===f.id})}
+function fGive(){var f=fItem();if(f&&!fHas()){items.push(f);regDeco(f)}}
+function fPic(){try{return SKINS.punho_chidori.pic()}catch(e){return ''}}
+function ttGive(i,st){if(st.got.indexOf(i)>=0)return '';st.got.push(i);var t=TT_T[i];if(t.dia)setDia(diamonds+t.dia);else if(t.coin)setCoin(coins+t.coin);else fGive();return t.n}
+function ttRoll(st){var r={tok:0,rw:[]};
+  if(Math.random()<TT_FIST&&st.got.indexOf(4)<0){r.rw.push(ttGive(4,st)+' (antecipado!)')}
+  if(Math.random()<TT_TOK){st.tok=Math.min(5,st.tok+1);r.tok=1;var g=ttGive(st.tok-1,st);if(g)r.rw.push(g)}
+  return r}
+function ttPlay(n){
+  if(spinning||ttState()!==1)return;var st=ttGet();if(st.got.length>=5)return;
+  var cost=n===1?TT_C1:TT_C5;
+  if(diamonds<cost){ttMsg='Diamantes insuficientes';drawRoyale();return}
+  setDia(diamonds-cost);spinning=true;ttMsg='Girando...';drawRoyale();
+  setTimeout(function(){
+    var done=0,tk=0,rw=[];
+    for(var i=0;i<n;i++){if(st.got.length>=5)break;done++;var r=ttRoll(st);tk+=r.tok;r.rw.forEach(function(x){rw.push(x)})}
+    if(done<n)setDia(diamonds+Math.round(cost*(n-done)/n));
+    ttSet(st);spinning=false;
+    ttMsg=(tk?('⬢ +'+tk+' Token'+(tk>1?'s':'')+'! '):'')+(rw.length?('🎁 Você ganhou: '+rw.join(' + ')+'.'):(tk?'':'Poxa, não veio nada. Tente de novo!'));
+    if(rw.length)say(ttMsg,3500);
+    drawRoyale()},700)}
+function drawTT(){
+  var stt=ttState(),open=stt===1,st=ttGet(),done=st.got.length>=5,pic=fPic();
+  var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+  TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt?'':'Token ')+k.s+(k.nrt&&!nrtOpen()?' 🔒':'')+(k.tt&&!open?' 🔒':'')+'</button>'});
+  h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
+  h+='<div style="font-weight:900;font-style:italic;font-size:22px;color:#ffc21a;line-height:1">TORRE DE TOKENS</div>';
+  h+='<div style="font-size:11px;opacity:.85;text-align:center">Faça tentativas para conseguir Tokens <span style="color:#3fd49a">⬢</span> e subir a torre. O prêmio do andar 5 é o Punho Chidori!</div>';
+  h+='<div style="background:radial-gradient(#2c5f8f,#1c2f55);border:2px solid #ffc21a;border-radius:10px;padding:6px 14px;text-align:center;box-shadow:0 0 14px #3fd8ff66">'+(pic?'<img src="'+pic+'" alt="" style="height:78px;object-fit:contain;pointer-events:none">':'<div style="font-size:44px">⚡</div>')+'<div style="font-weight:900;font-size:12px;color:#bdf8ff">⚡ PUNHO CHIDORI</div></div>';
+  h+='<div style="font-size:11px;font-weight:800;text-align:center">Tokens: '+st.tok+'/5 · Token: '+Math.round(TT_TOK*100)+'% por tentativa · Punho antecipado: '+Math.round(TT_FIST*100)+'% por tentativa</div>';
+  var dis=(!open||spinning||done)?' disabled':'';
+  h+='<div style="display:flex;gap:8px;width:100%;margin-top:2px">';
+  h+='<button class="decolar" id="tt1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff;box-shadow:0 3px 0 #0f3f80">1 TENTATIVA<br>💎 '+TT_C1+'</button>';
+  h+='<button class="decolar" id="tt5"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">5 TENTATIVAS<br>💎 '+TT_C5+'</button></div>';
+  h+='<div style="font-size:12px;min-height:16px;text-align:center">'+(stt===0?'🔒 Disponível só no dia 15/12':stt===2?'⏳ Evento encerrado (era só no dia 15/12)':done?'✅ Você já pegou todos os prêmios!':ttMsg)+'</div>';
+  h+='</div>';
+  h+='<div style="position:relative;width:132px;flex:none;display:flex;flex-direction:column;gap:5px;padding:2px 0"><div style="position:absolute;right:21px;top:14px;bottom:14px;width:5px;border-radius:3px;background:linear-gradient(#ffd24a,#e0a010)"></div>';
+  for(var i=4;i>=0;i--){var t=TT_T[i],got=st.got.indexOf(i)>=0,next=(i===st.tok&&!got),top=(i===4);
+    var ic=t.fist?(pic?'<img src="'+pic+'" alt="" style="height:30px;object-fit:contain;pointer-events:none">':'⚡'):'<span style="font-size:22px">'+t.ic+'</span>';
+    h+='<div style="display:flex;align-items:center;gap:6px;position:relative"><div style="flex:1;min-width:0;height:48px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:900;text-align:center;line-height:1.1;background:'+(top?'linear-gradient(#b8323a,#7a1d24)':'#26395f')+';border:2px solid '+(next?'#ffc21a':got?'#3fd49a':'#3b527f')+(got?';opacity:.75':'')+'">'+ic+'<div>'+(got?'<span style="color:#7dffc4">RECEBIDO</span>':t.n)+'</div></div>';
+    h+='<div style="width:34px;flex:none;display:flex;align-items:center;gap:3px;font-weight:900;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;background:#ffd24a;border:2px solid #fff6c9;margin-left:-2px"></span><span><span style="color:#3fd49a;font-size:11px">⬢</span>'+(i+1)+'</span></div></div>'}
+  h+='</div></div></div>';
+  royaleEl.innerHTML=h}
+var _dR=drawRoyale;
+drawRoyale=function(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.tt){drawTT();return}_dR()};
+royaleEl.addEventListener('click',function(e){var t=e.target.closest('#tt1,#tt5');if(!t||t.disabled)return;ttPlay(t.id==='tt1'?1:5)});
+TK.unshift({s:'Torre de Tokens Punho Chidori',n:'Torre de Tokens',price:TT_C1,tt:true,d:'',f:'⚡',pic:function(){return fPic()},own:fHas,give:function(){return ''}});
+})();
+
   function flower(g,x,y,z,pc){var dz=z>0?1:-1;box(.1,.1,.05,0xffd23a,x,y,z,g);[[.11,0],[-.11,0],[0,.11],[0,-.11]].forEach(function(o){box(.11,.11,.04,pc,x+o[0],y+o[1],z-dz*.005,g)})}
   var XSHOP={
     arma:{n:'Skin de Arma',price:150,list:[
