@@ -1554,22 +1554,79 @@ window.__bootA=function(){(function(){
     if(mi===1){if(k===1)return;csSi=k}else si=k;
     applyMode();
   });
+  // ===== TELA "MODO OFICIAL": cartões BR/CS (com a patente do jogador), Gladiadores, Battle Royale e atalhos =====
+  (function(){var st=document.createElement('style');st.textContent=
+   '.mo{width:min(96vw,860px);max-height:94vh;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:12px;background:linear-gradient(180deg,#0e1a33,#070d1c);border:2px solid #ffc21a55;box-shadow:0 10px 40px #000a,0 0 0 1px #000 inset;color:#fff;text-align:left;font-family:inherit}'
+  +'.mo-top{display:flex;align-items:center;gap:4px;border-bottom:1px solid #ffffff1a}'
+  +'.mo-tab{padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:.4px;opacity:.6;border-bottom:3px solid transparent;cursor:pointer}'
+  +'.mo-tab.on{opacity:1;color:#ffc21a;border-bottom-color:#ffc21a}'
+  +'.mo-x{margin-left:auto;background:#ffffff14;border:0;color:#fff;font-size:16px;font-weight:900;width:30px;height:30px;border-radius:50%;cursor:pointer}'
+  +'.mo-row{display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:8px;height:min(46vh,250px);min-height:150px}'
+  +'.mo-side{display:grid;grid-template-rows:1fr 1fr;gap:8px;min-height:0}'
+  +'.mo-c{position:relative;border-radius:8px;overflow:hidden;border:2px solid #ffffff22;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;min-height:0;transition:transform .12s,border-color .12s,box-shadow .12s}'
+  +'.mo-c:active{transform:scale(.98)}'
+  +'.mo-c.on{border-color:#ffc21a;box-shadow:0 0 14px #ffc21a88}'
+  +'.mo-c.soon{filter:saturate(.75)}'
+  +'.mo-c:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#000b 100%);pointer-events:none}'
+  +'.mo-c>*{position:relative}'
+  +'.mo-bg{position:absolute!important;inset:0}'
+  +'.mo-t{font-weight:900;font-size:clamp(13px,2.4vw,18px);letter-spacing:.3px;text-shadow:0 2px 6px #000}'
+  +'.mo-t:after{content:"";display:block;width:22px;height:3px;background:#ffc21a;margin-top:3px;border-radius:2px}'
+  +'.mo-tag{display:inline-block;align-self:flex-start;margin-top:5px;background:#000a;border:1px solid #ffffff30;border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700}'
+  +'.mo-st{position:absolute!important;right:8px;bottom:8px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:3px;background:#000b;border:1px solid #ffffff30}'
+  +'.mo-st.ok{color:#ffc21a;border-color:#ffc21a}'
+  +'.mo-rk{position:absolute!important;top:8px;right:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#000a;border:1px solid #ffffff2a;border-radius:8px;padding:6px 8px;min-width:78px;text-align:center}'
+  +'.mo-rk b{font-size:11px;line-height:1.1}.mo-rk small{font-size:10px;opacity:.85;font-weight:700}'
+  +'.mo-sz{display:flex;gap:4px;margin-top:5px}'
+  +'.mo-sz span{flex:1;text-align:center;font-size:10px;font-weight:800;padding:4px 0;border-radius:4px;background:#000a;border:1px solid #ffffff30}'
+  +'.mo-sz span.on{background:#ffc21a;color:#2b1a00;border-color:#ffc21a}'
+  +'.mo-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}'
+  +'.mo-p{display:flex;align-items:center;gap:6px;background:#ffffff12;border:1px solid #ffffff1c;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;position:relative}'
+  +'.mo-p:active{background:#ffffff26}'
+  +'.mo-p i{position:absolute;top:-7px;left:8px;background:#19c25a;color:#fff;font-style:normal;font-size:8px;font-weight:900;padding:1px 5px;border-radius:2px}'
+  +'.mo-sub{font-size:11px;opacity:.75;padding:0 2px}';
+  document.head.appendChild(st)})();
   function drawModes(){
     rkCheckSeason();
-    var h='<div class="box" style="width:min(88vw,360px)"><div style="font-weight:800;font-size:15px">Escolha o modo</div><div style="font-size:11px;opacity:.8">Temporada '+curSz+' · reseta em '+fmtD(szStart(curSz+1))+'</div>';
-    MKEYS.forEach(function(k,i){
-      var o=rankOf(i),nx=o.next?'próxima: '+o.next.n+' em '+minTxt(o.next,o.cs):'patente máxima';
-      h+='<div data-mode="'+i+'" style="display:flex;align-items:center;gap:10px;background:#26395f;border:2px solid '+(i===mi?'var(--yellow)':'#3b527f')+';border-radius:8px;padding:8px;cursor:pointer;text-align:left">'+rkBadge(i,true)
-      +'<div style="flex:1;font-size:12px;line-height:1.35"><b style="font-size:13px">'+k+'</b><br>'+o.r.n+' · '+valTxt(o.v,o.cs)+'<br><small style="opacity:.75">'+nx+'</small></div>'
-      +'</div>';
-      if(i===0){h+='<div style="display:flex;gap:6px">';SZN.forEach(function(n,k){h+='<button class="mbtn" data-size="'+k+'" style="flex:1;'+(mi===0&&k===si?'background:var(--yellow);color:#2b1a00':'')+'">'+n.toUpperCase()+'</button>'});h+='</div>'}
-      else h+='<div style="font-size:11px;opacity:.8">CS RANQUEADO é 4x4 (Contra Squad) · escolha SOLO ou SQUAD ao lado do DECOLAR</div>';
-    });
-    h+='<button class="mbtn" id="fcl">Fechar</button></div>';
+    var o0=rankOf(0),o1=rankOf(1),cur=mi===1?1:0;
+    // cidades próprias: prédios gerados por camadas (semente fixa), com janelas acesas, céu e detalhes de cada cidade
+    function skyl(seed,y0,col,wcol,n,hmin,hmax,win){
+      var r=seed,o='',x=-6;function R(){r=(r*9301+49297)%233280;return r/233280}
+      while(x<306){var w=16+R()*22,h=hmin+R()*(hmax-hmin);o+='<rect x="'+x.toFixed(1)+'" y="'+(y0-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(h+60).toFixed(1)+'" fill="'+col+'"/>';
+        if(R()>.55)o+='<rect x="'+(x+w*.42).toFixed(1)+'" y="'+(y0-h-9).toFixed(1)+'" width="2" height="10" fill="'+col+'"/>';
+        if(win){for(var yy=y0-h+6;yy<y0-4;yy+=8)for(var xx=x+3;xx<x+w-4;xx+=6)if(R()>.62)o+='<rect x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="2.6" height="3.6" fill="'+wcol+'" opacity=".9"/>'}
+        x+=w+1+R()*3}
+      return o}
+    function scene(id,top,mid,bot,body){return '<svg class="mo-bg" viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset=".6" stop-color="'+mid+'"/><stop offset="1" stop-color="'+bot+'"/></linearGradient></defs><rect width="300" height="200" fill="url(#'+id+')"/>'+body+'</svg>'}
+    // BR: Bloxville — cidade grande ao pôr do sol, com sol, ponte e arranha-céus
+    var sky=scene('mg1','#ff7a3d','#ffc36b','#2a1b3d','<circle cx="86" cy="104" r="34" fill="#fff1b8" opacity=".9"/><circle cx="86" cy="104" r="52" fill="#ffd27a" opacity=".25"/>'
+      +'<g>'+skyl(7,176,'#6a3a5c','#ffd98a',0,40,90,0)+'</g><g>'+skyl(21,186,'#3a2147','#ffd98a',0,50,110,1)+'</g><g>'+skyl(33,200,'#150d22','#ffc94d',0,40,86,1)+'</g>'
+      +'<path d="M0 168 Q75 140 150 168 T300 168" fill="none" stroke="#150d22" stroke-width="3"/><g stroke="#150d22" stroke-width="1.5"><line x1="40" y1="156" x2="40" y2="176"/><line x1="110" y1="156" x2="110" y2="176"/><line x1="190" y1="156" x2="190" y2="176"/><line x1="260" y1="156" x2="260" y2="176"/></g>');
+    // CS: Vila Gelada — cidade nevada de noite azulada, estrelas, neve e telhados
+    var cs=scene('mg3','#16315f','#3f7cc2','#0f1d36','<g fill="#fff" opacity=".85"><circle cx="30" cy="22" r="1.2"/><circle cx="92" cy="38" r="1"/><circle cx="170" cy="18" r="1.3"/><circle cx="250" cy="34" r="1"/><circle cx="210" cy="56" r="1"/></g><circle cx="238" cy="46" r="15" fill="#eaf4ff"/><circle cx="244" cy="42" r="13" fill="#3f7cc2" opacity=".55"/>'
+      +'<g>'+skyl(11,170,'#2b4f86','#fff0b0',0,26,60,1)+'</g><g>'+skyl(5,190,'#17294a','#ffe08a',0,36,76,1)+'</g>'
+      +'<g fill="#fff"><path d="M0 178 Q40 168 80 178 T160 176 T240 178 T300 174 V200 H0Z"/></g><g fill="#0d3b2a"><polygon points="24,176 34,150 44,176"/><polygon points="268,178 279,148 290,178"/><polygon points="52,178 60,160 68,178"/></g><g fill="#fff" opacity=".9"><polygon points="29,162 34,150 39,162"/><polygon points="273,160 279,148 285,160"/></g>');
+    // Gladiadores: Arena Roxa — coliseu futurista com holofotes
+    var gl=scene('mg4','#2a1068','#6a2fd0','#12082e','<g fill="#ffffff" opacity=".12"><polygon points="40,0 70,0 110,170 20,170"/><polygon points="230,0 260,0 290,170 200,170"/></g>'
+      +'<g>'+skyl(14,160,'#2a1a66','#d8c8ff',0,20,50,1)+'</g><ellipse cx="150" cy="150" rx="110" ry="22" fill="#10082a"/><ellipse cx="150" cy="148" rx="110" ry="22" fill="none" stroke="#c9b8ff" stroke-width="2"/><ellipse cx="150" cy="148" rx="70" ry="12" fill="none" stroke="#7c5cff" stroke-width="1.5"/><g stroke="#c9b8ff" stroke-width="1.5"><line x1="60" y1="148" x2="60" y2="112"/><line x1="240" y1="148" x2="240" y2="112"/><line x1="105" y1="156" x2="105" y2="104"/><line x1="195" y1="156" x2="195" y2="104"/></g>');
+    // Battle Royale: Porto Ilha — cidade no litoral, mar e farol
+    var br=scene('mg5','#3aa0e8','#bfe6ff','#0e3b66','<circle cx="236" cy="40" r="18" fill="#fff6c9"/><g fill="#fff" opacity=".85"><ellipse cx="60" cy="38" rx="30" ry="7"/><ellipse cx="150" cy="58" rx="24" ry="6"/></g>'
+      +'<g>'+skyl(41,150,'#5b7fa6','#fff0b0',0,24,56,0)+'</g><g>'+skyl(9,164,'#24476e','#ffe08a',0,28,64,1)+'</g>'
+      +'<rect x="0" y="164" width="300" height="40" fill="#0d4f8a"/><g stroke="#8fd0ff" stroke-width="1.5" opacity=".7"><path d="M0 176 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/><path d="M0 190 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g><g fill="#fff"><rect x="270" y="112" width="8" height="52"/></g><polygon points="268,112 280,112 274,100" fill="#e0243a"/><circle cx="274" cy="108" r="3" fill="#ffe21a"/>');
+    function rk(i,o){return '<div class="mo-rk">'+rkBadge(i,54)+'<b style="color:'+o.r.col+'">'+o.r.n+'</b><small>'+valTxt(o.v,o.cs)+'</small></div>'}
+    var h='<div class="mo"><div class="mo-top"><div class="mo-tab on">MODO OFICIAL</div><div class="mo-tab" data-soon="Oficina de Criação">OFICINA DE CRIAÇÃO</div><button class="mo-x" id="fcl">✕</button></div>'
+     +'<div class="mo-sub">Temporada '+curSz+' · as patentes resetam em '+fmtD(szStart(curSz+1))+'</div><div class="mo-row">'
+     +'<div class="mo-c'+(cur===0?' on':'')+'" data-mode="0">'+sky+rk(0,o0)+'<div class="mo-t">BR RANQUEADO</div><div class="mo-tag">📍 Bloxville</div><div class="mo-sz">'+SZN.map(function(n,k){return '<span data-size="'+k+'" class="'+(cur===0&&k===si?'on':'')+'">'+n.toUpperCase()+'</span>'}).join('')+'</div></div>'
+     +'<div class="mo-c'+(cur===1?' on':'')+'" data-mode="1">'+cs+rk(1,o1)+'<div class="mo-t">CS RANQUEADO</div><div class="mo-tag">📍 Vila Gelada · 4x4</div><span class="mo-st ok">Disponível</span></div>'
+     +'<div class="mo-side"><div class="mo-c soon" data-soon="Gladiadores">'+gl+'<div class="mo-t">GLADIADORES</div><div class="mo-tag">📍 Arena Roxa · 2×2</div><span class="mo-st">Em breve</span></div>'
+     +'<div class="mo-c soon" data-soon="Battle Royale">'+br+'<div class="mo-t">BATTLE ROYALE</div><div class="mo-tag">📍 Porto Ilha</div><span class="mo-st">Em breve</span></div></div></div>'
+     +'<div class="mo-bar"><div class="mo-p" data-soon="Sala"><i>FREE</i>▣ SALA</div><div class="mo-p" data-soon="Ilha do Rolê">◎ ILHA DO ROLÊ</div><div class="mo-p" data-go="train">◉ TREINAMENTO</div><div class="mo-p" data-soon="Craftland">⬡ CRAFTLAND</div></div></div>';
     ask.innerHTML=h;
   }
   modeEl.addEventListener('click',function(){drawModes();ask.style.display='flex'});
   ask.addEventListener('click',function(e){
+    var sn=e.target.closest('[data-soon]');if(sn){say('🚧 '+sn.getAttribute('data-soon')+' · em breve',1600);return}
+    var gt=e.target.closest('[data-go]');if(gt){ask.style.display='none';if(window.startTrain)window.startTrain();return}
     var z=e.target.closest('[data-size]');if(z){mi=0;si=+z.getAttribute('data-size');ask.style.display='none';applyMode();return}
     var r=e.target.closest('[data-mode]');if(r){mi=+r.getAttribute('data-mode');ask.style.display='none';applyMode()}
   });
