@@ -3949,6 +3949,7 @@ TK.unshift({s:'Torre de Tokens Cristal Cósmico',n:'Torre de Tokens Cristal Cós
  +'<div style="'+row+';flex-wrap:wrap"><button class="mbtn" id="atodos">📢 Mensagem p/ TODOS</button><button class="mbtn" id="atodia">💎 Diamantes p/ TODOS</button><button class="mbtn" id="atoskin">🎁 Skin p/ TODOS</button></div>'
     +'<div style="'+row+'"><select id="asel" style="flex:1;min-width:0;padding:6px;border-radius:6px">'+skinOpts()+'</select><button class="mbtn" id="agf">🎁 Enviar skin</button></div>'
     +'<div style="'+row+'"><button class="mbtn" id="abox">📬 Ver correio deste ID</button></div>'
+    +'<div style="'+row+';flex-wrap:wrap"><button class="mbtn" id="aban">🚫 Banir ID</button><button class="mbtn" id="aunban">✅ Desbanir ID</button></div>'
     +'<div style="'+row+'"><input id="alv" placeholder="LV" inputmode="numeric" style="width:70px" value="'+lv+'"><button class="mbtn" id="alvb">Definir meu LV</button></div>'
     +'<div style="font-size:11px;opacity:.85;margin-top:4px">Remover skin / banner de um jogador</div>'
     +'<div style="'+row+'"><select id="arm" style="flex:1;min-width:0;padding:6px;border-radius:6px">'+rmOpts()+'</select><button class="mbtn" id="arem">🗑 Remover do ID</button></div>'
@@ -3959,6 +3960,12 @@ TK.unshift({s:'Torre de Tokens Cristal Cósmico',n:'Torre de Tokens Cristal Cós
   }
   function admGet(path,id){return fetch(VDB_URL+'/'+path+'/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
   // mostra se o presente ainda está esperando no banco ou se o jogo do amigo já pegou
+  // grava (on=true) ou remove (on=false) o ban do ID em /bans
+  function bxSet(id,on,motivo,cb){
+    if(!VDB_URL)return cb(false,0);
+    fetch(VDB_URL+'/bans/'+encodeURIComponent(id)+'.json',on?{method:'PUT',body:JSON.stringify({motivo:String(motivo||'Violação das regras').slice(0,120),em:Date.now()})}:{method:'DELETE'})
+      .then(function(r){cb(r.ok,r.status)},function(){cb(false,0)});
+  }
   function admLook(id){
     Promise.all([admGet('correio',id),admGet('perfil',id).catch(function(){return undefined})]).then(function(r){
       var box=r[0]&&typeof r[0]==='object'?Object.keys(r[0]).map(function(k){return r[0][k]}):[],pf=r[1];
@@ -3969,7 +3976,7 @@ TK.unshift({s:'Torre de Tokens Cristal Cósmico',n:'Torre de Tokens Cristal Cós
     }).catch(function(){admMsg='❌ Não consegui consultar o banco';drawAdm()});
   }
   admEl.addEventListener('click',function(e){
-    var t=e.target.closest('[data-id],#ax,#av_v,#av_a,#av_f,#av_p,#av0,#adia,#agf,#abox,#alvb,#arem,#arkb,#arkr,#atodos,#atodia,#atoskin');if(!t)return;
+    var t=e.target.closest('[data-id],#ax,#av_v,#av_a,#av_f,#av_p,#av0,#adia,#agf,#abox,#alvb,#arem,#arkb,#arkr,#atodos,#atodia,#atoskin,#aban,#aunban');if(!t)return;
     if(t.id==='ax'){closePanel();return}
     var idEl=document.getElementById('aid'),tx=document.getElementById('atx').value.trim();
     admId=idEl.value.trim();var se=document.getElementById('asel');if(se)admSkin=se.value;
@@ -3995,6 +4002,15 @@ TK.unshift({s:'Torre de Tokens Cristal Cósmico',n:'Torre de Tokens Cristal Cós
     if(t.hasAttribute('data-id')){admId=t.getAttribute('data-id');admMsg='';drawAdm();return}
     var id=admId;
     if(!id){admMsg='Digite o ID do jogador';drawAdm();return}
+    if(t.id==='aban'||t.id==='aunban'){
+      if(id===OWNER_ID){admMsg='❌ Não dá para banir o dono';drawAdm();return}
+      var bOn=t.id==='aban';admMsg=bOn?'Banindo…':'Desbanindo…';drawAdm();
+      bxSet(id,bOn,tx,function(ok,st){
+        admMsg=ok?(bOn?'🚫 ID '+id+' banido. Ao entrar, ou estando jogando, ele vê o aviso e perde o acesso':'✅ ID '+id+' desbanido. Ele volta a entrar sozinho em alguns segundos'):'❌ Não foi salvo: '+(st===401||st===403?'o banco recusou (regras do Firebase)':st?'erro '+st+' no banco':'sem conexão com o banco');
+        drawAdm();
+      });
+      return;
+    }
     var note=(id===myId||(window.ACC&&ACC.isOn&&ACC.isOn(id)))?'':' (ID offline agora: o selo fica salvo e chega assim que ele abrir o jogo)';
     if(/^av_[vafp]$/.test(t.id)||t.id==='av0'){admVk=t.id.slice(3);verified[id]=(t.id==='av0')?false:admVk;applyV();window.__vsync&&window.__vsync(verified);vdbSet(id,verified[id]||null);if(id!==myId&&!VDB_URL&&window.__gift)try{window.__gift(id,{v:verified[id]||'0',txt:'Selo'})}catch(e){}admMsg=(VDB_URL?'☁ Enviado automático. ':(id!==myId?'📡 Enviado direto (chega sozinho quando o jogador estiver online). ':''))+(verified[id]?'Selo '+VKN[admVk]+' dado ao ID ':'Selo removido do ID ')+id+note+(verified[id]?'  🔑 CÓDIGO PARA TODOS (só o 1º que resgatar em Perfil > Resgatar código leva): '+vAllCode(admVk):'')}
     else if(t.id==='adia'){
@@ -4310,9 +4326,9 @@ function mkChute(c1){var ch=new T.Group();if(!CHW){CHW=[];for(var k=0;k<8;k++)CH
  CHW.forEach(function(gm,k){var m=new T.Mesh(gm,k%2?mb:ma);m.position.y=3.7;m.scale.y=.62;ch.add(m)});
  [[3.4,0],[0,3.4],[-3.4,0],[0,-3.4]].forEach(function(p){var ex=p[0]>0?.28:p[0]<0?-.28:(p[1]>0?.28:-.28),a=new T.Vector3(p[0],3.7,p[1]),b=new T.Vector3(ex,1.9,0),L=a.distanceTo(b),r=new T.Mesh(GB,mat(0xdddddd));r.scale.set(.035,.035,L);r.position.copy(a).add(b).multiplyScalar(.5);r.lookAt(b);ch.add(r)});
  return ch}
-function getGun(k,plain,ice){var id=ice?'ice':(plain?'p':'s')+k;if(GC[id]===undefined){var m=null,w=new T.Group();
-  if(ice){m=F.iceGun&&F.iceGun();if(m){m.scale.setScalar(1.7);m.position.z=.2;w.add(m)}}
-  else{m=F.gun&&F.gun(k,plain);if(m){m.rotation.y=-PI/2;w.add(m)}}
+function getGun(k,plain,ice,list){var id=ice?'ice':(plain?'p':'s')+k+(list&&!plain?'@'+list.join(','):'');if(GC[id]===undefined){var m=null,w=new T.Group();
+  if(ice){m=F.iceGun&&F.iceGun(list||null);if(m){m.scale.setScalar(1.7);m.position.z=.2;w.add(m)}}
+  else{m=F.gun&&F.gun(k,plain,list||null);if(m){m.rotation.y=-PI/2;w.add(m)}}
   GC[id]=m?w:null}
  return GC[id]?GC[id].clone(true):null}
 function poseM(g,a,dt){poseM0(g,a,dt);if(g.emH)g.emH(g,a,dt)}
@@ -4322,7 +4338,7 @@ function poseM0(g,a,dt){var st=a.st,air=st==='fall'||st==='chute',w=a.w[a.cw],k=
  if(g.inn)g.inn.rotation.x=st==='fall'?.4:0;
  if(g.armL){if(air){var up=st==='chute';g.armL.rotation.set(0,0,up?-2.75:-1.3);g.armR.rotation.set(0,0,up?2.75:1.3)}else if(k){g.armL.rotation.set(-1.25,0,.38);g.armR.rotation.set(-1.4,0,-.18)}else{g.armL.rotation.set(0,0,0);g.armR.rotation.set(0,0,0)}}
  if(g.hand){g.hand.visible=!air;var ic=!!(g.ice&&a.p),id=k?(ic?'ice':k):'';
-  if(g.hid!==id){g.hid=id;while(g.hand.children.length)g.hand.remove(g.hand.children[0]);if(k){var gm=getGun(k,!a.p,ic);if(gm)g.hand.add(gm)}}}
+  if(g.hid!==id){g.hid=id;while(g.hand.children.length)g.hand.remove(g.hand.children[0]);if(k){var gm=getGun(k,!a.p,ic,a.p?null:a.eqL);if(gm)g.hand.add(gm)}}}
  if(g.fx){if(g.fx.ice)g.fx.ice.rotation.y+=dt*1.5;if(g.fx.zap&&g.fx.zap.visible)g.fx.zap.children.forEach(function(c){c.visible=R2()<.4})}
  skinFx(g,a)}
 function skinFx(g,a){if(!g.fxl||!window.__fxAnim||!g.visible)return;if(!a.p&&P&&Math.hypot(a.x-P.x,a.z-P.z)>90)return;
@@ -4645,7 +4661,7 @@ function setupTeams0(){clearHearts();HSP=null;SPEC=null;TS=[1,2,4][F.sz?F.sz():0
  for(var j=1;j<TS&&j<A.length;j++){var a=A[j],f=fr[j-1],k=f&&f.k,col;a.fw=1;a.ja=0;a.fid=f?String(f.id):null;a.net=null;scene.remove(a.g);
   if(f){a.n=String(f.n||a.n).slice(0,14);a.v=F.vk(f.v);TI.push(a.n+(a.v?' ✔':'')+' (amigo)')}else TI.push(a.n+' (bot)');
   col=k&&typeof k.t==='number'?{t:k.t,p:typeof k.p==='number'?k.p:0x2a2a33,h:typeof k.h==='number'?k.h:0}:{t:0x2f7de1,p:0x2a2a33,h:0x16305c};
-  a.g=(f&&f.e&&f.e.length?mkPlayerModel(col,f.e):mkModel(col));a.fe=f&&f.e?f.e.join(','):'';scene.add(a.g)}}
+  a.eqL=f&&f.e&&f.e.length?f.e:null;a.g=(f&&f.e&&f.e.length?mkPlayerModel(col,f.e):mkModel(col));a.fe=f&&f.e?f.e.join(','):'';scene.add(a.g)}}
 // ===== CORAÇÃO: quem cai em Dupla/Squad vira um ❤ no meio do mapa (marcado no mapa) =====
 function mkHeart(){var g=new T.Group(),hb=new T.Group(),rows=['0110110','1111111','1111111','0111110','0011100','0001000'];
  rows.forEach(function(r,y){for(var x=0;x<7;x++)if(r.charAt(x)==='1')part(hb,.42,.42,.42,(x-3)*.4,(5-y)*.4+1.6,0,(y===0&&(x===1||x===5))?0xff8fb3:0xff2d6a)});
@@ -6067,7 +6083,53 @@ window.ACC={
 // toque no seu ID (perfil) mostra o diagnóstico da conexão
 (function(){var e=document.getElementById('pid');if(!e)return;e.style.cursor='pointer';e.addEventListener('click',function(ev){ev.stopPropagation();try{note(ACC.diag());clearTimeout(note.t);note.t=setTimeout(function(){var t=$('toast');if(t)t.style.display='none'},9000)}catch(x){}})})();
 // ---------- entrada no jogo ----------
-function enter(a,fresh){
+// ===== BANIMENTO: o ADM bane um ID (nó /bans no Firebase). Quem tem ban não entra e vê o aviso;
+// o aviso some sozinho e a entrada é liberada se o ADM desbanir. =====
+var BX_DB='https://bloxfire-6bff8-default-rtdb.firebaseio.com',bxPend=null,bxWatching=false;
+function bxRemove(){var o=document.getElementById('bxOv');if(o)o.parentNode.removeChild(o)}
+function bxShow(b,id){
+  var o=document.getElementById('bxOv');
+  if(!o){
+    o=document.createElement('div');o.id='bxOv';
+    o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0b0d1c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Arial,sans-serif;touch-action:none;user-select:none';
+    document.body.appendChild(o);
+  }
+  o.innerHTML='';
+  function line(t,s){var p=document.createElement('div');p.textContent=t;p.style.cssText=s;o.appendChild(p)}
+  line('🚫 VOCÊ FOI BANIDO','font-size:26px;font-weight:900;color:#ff5a5a;margin-bottom:14px');
+  line('Sua conta (ID '+id+') foi bloqueada e você não tem acesso a ela.','font-size:15px;margin-bottom:10px;max-width:320px');
+  line('Motivo: '+((b&&b.motivo)||'Violação das regras'),'font-size:14px;opacity:.9;margin-bottom:18px;max-width:320px');
+  line('Se achar que foi um erro, fale com o dono do jogo.','font-size:12px;opacity:.6');
+}
+// done(ban) = objeto do ban, null = sem ban, undefined = sem conexão (não bloqueia)
+function bxCheck(id,done){
+  fetch(BX_DB+'/bans/'+encodeURIComponent(id)+'.json',{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(b){done(b||null)},function(){done(undefined)});
+}
+function bxStart(id){
+  if(bxWatching)return;bxWatching=true;
+  setInterval(function(){
+    bxCheck(id,function(b){
+      if(b===undefined)return;
+      if(b){bxShow(b,id);return}
+      if(document.getElementById('bxOv')||bxPend){
+        bxRemove();var f=bxPend;bxPend=null;if(f)f();
+      }
+    });
+  },10000);
+}
+function bxGate(a,cb){
+  if(!a||!a.id||a.owner||String(a.id)==='1001')return cb();
+  var id=String(a.id);
+  bxCheck(id,function(b){
+    if(b===undefined)return cb();
+    if(b){bxPend=cb;bxShow(b,id);bxStart(id);return}
+    bxStart(id);cb();
+  });
+}
+function enter(a,fresh,_g){
+  if(!_g)return bxGate(a,function(){enter(a,fresh,true)});
   if(!a.sk)a.sk=a.owner?'1001':(fresh?'n'+Date.now().toString(36)+rid():a.id);
   if(!a.owner&&(a.prov||/^9\d{3}$/.test(a.id))){
     var fr=jget('bf_fr_'+a.id,null);if(fr&&!jget('bf_fr_old_'+a.sk,null))jset('bf_fr_old_'+a.sk,fr);
