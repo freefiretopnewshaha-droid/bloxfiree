@@ -4323,7 +4323,16 @@ function konohaPlace(){
   var names=['AWM','Groza','M82B','AN94','Thompson','DesertEagle','MP5','Parafal','USP','G18'],ni=0;
   hs.forEach(function(h,i){if(i%2===0||i===9){var p=h.sp(),nm=names[ni++%names.length];if(WI[nm]!==undefined)KONW.push({wi:WI[nm],x:p[0],y:h.gy+.8,z:p[1]})}});
 }
-function konoSpawnWeapons(){if(!KONW||!lootG)return;KONW.forEach(function(s){loot(s.wi,s.x,s.y,s.z,null)})}
+function konoSpawnWeapons(){
+  if(!KONW||!lootG)return;KONW.forEach(function(s){loot(s.wi,s.x,s.y,s.z,null)});
+  // poderes no chão da vila (somem só quando pegos; ficam até alguém pegar)
+  PWD=PWD.filter(function(c){if(c.keep){scene.remove(c.g);return false}return true});
+  if(!KON)return;
+  [[0,10],[-9,4],[9,4],[0,-12]].forEach(function(o,i){
+    var x=KON.cx+o[0],z=KON.cz+o[1],c=pwCrate(PWK[i%PWK.length],x,gnd(x,z),z);
+    c.land=1;c.y=gnd(x,z);c.keep=1;c.g.position.y=c.y;PWD.push(c);
+  });
+}
 function build(){
  var cv=document.createElement('canvas');cv.width=cv.height=2048;var c=cv.getContext('2d');c.imageSmoothingQuality='high';c.scale(2,2);c.drawImage(imgEl,0,0,1024,1024);c.strokeStyle='#cfc59a';c.lineWidth=8;c.beginPath();c.moveTo(.655*1024,.725*1024);c.lineTo(.8*1024,.8*1024);c.stroke();c.setTransform(1,0,0,1,0,0);for(var ni=0;ni<45000;ni++){var nv=R2()<.5?0:255;c.fillStyle='rgba('+nv+','+nv+','+nv+','+(.03+R2()*.05).toFixed(3)+')';c.fillRect(R2()*2048,R2()*2048,2+R2()*3,2+R2()*3)}c.fillStyle='rgba(120,160,60,.10)';c.fillRect(0,0,2048,2048);
  var m=document.createElement('canvas');m.width=m.height=IW;var mc=m.getContext('2d');mc.drawImage(imgEl,0,0,IW,IW);var d=mc.getImageData(0,0,IW,IW).data;lm=new Float32Array(IW*IW);tr=new Uint8Array(IW*IW);
@@ -5084,7 +5093,7 @@ function pwUpd(dt){
     if(!c.land){c.y-=9*dt;var gy=gnd(c.x,c.z);c.g.position.y=Math.max(c.y,gy);if(c.y<=gy){c.land=1;c.y=gy}return true}
     c.t+=dt;c.g.rotation.y+=dt*1.5;
     if(!pwHave&&P&&P.st!=='dead'&&P.st!=='plane'&&Math.hypot(P.x-c.x,P.z-c.z)<2.8){pwHave=c.kind;msg('⚡ Poder '+PWN[c.kind]+'! Toque no botão para usar');scene.remove(c.g);return false}
-    if(c.t>60){scene.remove(c.g);return false}
+    if(c.t>60&&!c.keep){scene.remove(c.g);return false}
     return true});
   PWB=PWB.filter(function(b){
     b.t+=dt;b.x+=b.fx*45*dt;b.z+=b.fz*45*dt;b.m.position.set(b.x,b.y,b.z);
