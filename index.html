@@ -1252,7 +1252,7 @@ window.__bootA=function(){(function(){
   function owns(){return items.some(function(i){return i.id==='sn_top'})}
   function setDia(n){diamonds=n;document.getElementById('dia').textContent='💎 '+n;document.querySelectorAll('.lojaDia').forEach(function(d){d.textContent='💎 '+n})}
   var TK=[
-    {s:'Sasuke',n:'Token Royale Sasuke',price:40,chance:0.08,from:new Date(2026,11,17),d:'Prêmio: skin completa do Sasuke + Groza Sharingan (vermelha). Disponível a partir de 17/12 (8% de chance por giro)',f:'🍥',pic:function(){try{return thumb(GROZA_SHR)}catch(e){return ''}},own:function(){return items.some(function(i){return i.id==='groza_shr'})},give:function(){if(!items.some(function(i){return i.id==='groza_shr'})){items.push(GROZA_SHR);try{regDeco(GROZA_SHR)}catch(e){}}try{SKINS.anime_sasuke.items.forEach(function(it){if(!items.some(function(x){return x.id===it.id})){items.push(it);regDeco(it)}})}catch(e){}return '🍥 Você ganhou o Sasuke e a Groza Sharingan! Estão no COFRE.'}},
+    {s:'Sasuke',n:'Torre Sasuke',sas:true,price:10,d:'',f:'🍥',pic:function(){try{return thumb(GROZA_SHR)}catch(e){return ''}},own:function(){return items.some(function(i){return i.id==='groza_shr'})},give:function(){return ''}},
     {s:'Natal',n:'Token Royale de Natal',price:30,d:'Prêmio: skin completa de Papai Noel (10% de chance por giro)',f:'❄️',pic:function(){return santaPic()},own:owns,give:function(){SANTA.forEach(function(it){items.push(it);regDeco(it)});return '🎅 Você ganhou o Papai Noel! Já está no seu Cofre.'}},
     {s:'Gelo Negro',n:'Token Royale Gelo Negro',price:50,d:'Prêmio: Parede Gel de Gelo com Raios + Parede Gelo Negro com raios (10% de chance por giro)',f:'⚡',pic:function(){return thumb(WALLG)},own:function(){return items.some(function(i){return i.id==='gel_parede'})},give:function(){[WALLB,WALLG].forEach(function(it){items.push(it);regDeco(it)});return '⚡ Você ganhou a Parede Gel de Gelo com Raios! As paredes estão em ARMAS.'}},
     {s:'Top Criminal',n:'Token Royale Top Criminal Dourado',price:60,d:'Prêmio: conjunto Top Criminal Dourado (palhaço criminal): muda de branco brilhante para dourado, com faíscas (10% de chance por giro)',f:'🤡',pic:function(){return thumb(PC)},own:function(){return items.some(function(i){return i.id==='pc_dourado'})},give:function(){items.push(PC);regDeco(PC);return '🤡 Você ganhou o Top Criminal Dourado! Está no COFRE › Conjunto.'}},
@@ -3336,6 +3336,78 @@ var _dR=drawRoyale;
 drawRoyale=function(){if(tok>=TKL().length)tok=0;var _T=TKL()[tok];if(_T&&_T.tt){drawTT();return}_dR()};
 royaleEl.addEventListener('click',function(e){var t=e.target.closest('#tt1,#tt5');if(!t||t.disabled)return;ttPlay(t.id==='tt1'?1:5)});
 TK.unshift({s:'Torre de Tokens Punho Chidori',n:'Torre de Tokens',price:TT_C1,tt:true,d:'',f:'⚡',pic:function(){return fPic()},own:fHas,give:function(){return ''}});
+})();
+/*TORRE DE TOKENS SASUKE (igual à do Naruto): 4 andares, liberada a partir de 17/12/2026*/
+(function(){
+var SAS_OPEN=new Date(2026,11,17),SAS_COST=10,SAS_CHANCE=0.05,SAS_NEED=[5,15,30,60];
+var SAS_T=[
+  {n:'Sasuke (peitoral, calça e cabeça)',sk:['anime_sasuke'],ic:'👕'},
+  {n:'Banner Sasuke',sk:['banner_nrt_sasuke'],ic:'🏷️'},
+  {n:'Parede de Gelo Sharingan',sk:['shr_parede'],ic:'🔴'},
+  {n:'Groza Sharingan',wp:1,ic:'🔫'}];
+var sasBusy=false,sasMsg='',sasHl=-1;
+function sasOpen(){return new Date().getTime()>=SAS_OPEN.getTime()}
+function sasKey(){return 'bf_sas_'+(typeof myId!=='undefined'?myId:'')}
+function sasGet(){try{return JSON.parse(localStorage.getItem(sasKey())||'{}')||{}}catch(e){return{}}}
+function sasSet(o){try{localStorage.setItem(sasKey(),JSON.stringify(o))}catch(e){}}
+function sasHas(p){return p.wp?items.some(function(i){return i.id==='groza_shr'}):items.some(function(i){return i.id===SKINS[p.sk[0]].items[0].id})}
+function sasGive(p){
+  if(p.wp){if(!items.some(function(i){return i.id==='groza_shr'})){items.push(GROZA_SHR);try{regDeco(GROZA_SHR)}catch(e){}}return}
+  p.sk.forEach(function(k){var sk=SKINS[k];if(!sk)return;sk.items.forEach(function(it){if(!items.some(function(x){return x.id===it.id})){items.push(it);try{regDeco(it)}catch(e){}}})});
+}
+function sasRoll(st){
+  if(st.f>=SAS_T.length)return null;
+  st.c++;
+  var win=st.c>=SAS_NEED[st.f]||Math.random()<SAS_CHANCE;
+  if(!win)return null;
+  var p=SAS_T[st.f];sasGive(p);st.f++;st.c=0;return p;
+}
+function sasPlay(n){
+  if(sasBusy||!sasOpen())return;
+  var st=sasGet();st.f=st.f|0;st.c=st.c|0;st.u=st.u|0;
+  if(st.f>=SAS_T.length){sasMsg='Você já pegou todos os prêmios!';drawRoyale();return}
+  var free=(n===1&&!st.u),cost=free?0:SAS_COST*n;
+  if(diamonds<cost){sasMsg='Diamantes insuficientes';drawRoyale();return}
+  if(cost)setDia(diamonds-cost);
+  if(free)st.u=1;
+  sasBusy=true;sasMsg='Girando...';drawRoyale();
+  var k=0,iv=setInterval(function(){
+    sasHl=(sasHl+1)%4;k++;drawRoyale();
+    if(k<12)return;
+    clearInterval(iv);
+    var won=[],done=0;
+    for(var i=0;i<n;i++){if(st.f>=SAS_T.length)break;done++;var w=sasRoll(st);if(w)won.push(w)}
+    if(!free&&done<n)setDia(diamonds+(n-done)*SAS_COST);
+    sasSet(st);sasHl=-1;sasBusy=false;
+    sasMsg=won.length?('🍥 Você ganhou: '+won.map(function(w){return w.n}).join(' + ')+'! Está no COFRE.'):'😕 Poxa, você não ganhou. Tente de novo!';
+    if(won.length)say(sasMsg,3500);
+    drawRoyale();
+  },90);
+}
+function drawSas(T){
+  var open=sasOpen(),st=sasGet(),f=st.f|0,all=f>=SAS_T.length,free=!st.u,ban='';
+  try{ban=SKINS.banner_nrt_sasuke.items[0].img}catch(e){}
+  var h='<div class="cf"><div class="cft"><div style="font-weight:900;font-style:italic;font-size:16px">MENU ROYALE</div><span class="chip lojaDia">💎 '+diamonds+'</span><button class="mbtn" id="lx">✕ Fechar</button></div><div class="cfb"><div class="cfn">';
+  TKL().forEach(function(k,i){h+='<button class="cfc'+(i===tok?' on':'')+'" data-tk="'+i+'">'+(k.tt||k.nrt||k.sas||k.tcv||k.twr?'':'Token ')+k.s+(k.sas&&!open?' 🔒':'')+'</button>'});
+  h+='</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;min-width:0">';
+  h+='<div style="font-weight:900;font-style:italic;font-size:15px;color:#ffc21a">TORRE SASUKE</div>';
+  if(ban)h+='<img src="'+ban+'" alt="" style="width:100%;max-height:64px;object-fit:cover;border-radius:6px;pointer-events:none">';
+  h+='<div style="font-size:11px;opacity:.85;text-align:center">'+(open?'Andares nesta ordem: Sasuke → Banner → Parede Sharingan → Groza Sharingan':'Liberada a partir de 17/12')+'</div>';
+  h+='<div style="display:flex;gap:4px;width:100%">';
+  SAS_T.forEach(function(p,i){var got=i<f,nx=i===f&&!all;h+='<div style="flex:1;min-width:0;background:'+(got?'#2a4a3a':'#26395f')+';border:2px solid '+(nx?'#ffc21a':got?'#3fd49a':'#3b527f')+';border-radius:6px;padding:4px;text-align:center;font-size:10px;font-weight:800">'+p.ic+'<div>'+(got?'<span style="color:#7dffc4">RECEBIDO</span>':p.n)+'</div></div>'});
+  h+='</div>';
+  var dis=(!open||sasBusy||all)?' disabled':'';
+  h+='<div style="display:flex;gap:8px;width:100%;margin-top:2px">';
+  h+='<button class="decolar" id="s1"'+dis+' style="flex:1;font-size:13px;padding:9px 6px;background:linear-gradient(#4fb0ff,#1b6fd1);color:#fff">1 TENTATIVA<br>'+(free?'GRÁTIS':SAS_COST+' 💎')+'</button>';
+  h+='<button class="decolar" id="s5"'+dis+' style="flex:1;font-size:13px;padding:9px 6px">5 TENTATIVAS<br>'+(SAS_COST*5)+' 💎</button></div>';
+  h+='<div style="font-size:11px;min-height:30px;text-align:center">'+(all?'✅ Você já tem todos os prêmios!':(!open?'Liberada a partir de 17/12':sasMsg))+'</div>';
+  if(!all&&open)h+='<div style="font-size:10px;opacity:.7;text-align:center">Garantia: após '+SAS_NEED[f]+' tentativas sem prêmio, o próximo andar sai garantido</div>';
+  h+='</div></div></div>';
+  royaleEl.innerHTML=h;
+}
+var _dRS=drawRoyale;
+drawRoyale=function(){if(tok>=TKL().length)tok=0;var T=TKL()[tok];if(T&&T.sas){drawSas(T);return}_dRS()};
+royaleEl.addEventListener('click',function(e){var t=e.target.closest('#s1,#s5');if(!t||t.disabled)return;sasPlay(t.id==='s1'?1:5)});
 })();
 /*TORRE DE TOKENS NARUTO (no lugar do Token Royale Naruto): 5 andares, liberada a partir de 10/12/2026*/
 (function(){
