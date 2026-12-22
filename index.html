@@ -630,7 +630,9 @@ function buffer(d){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl
 function usar(b){if(window.__mudoGL)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(L.c,3,gl.FLOAT,false,36,24)}
 /* Gráfico Suave: texturas (skins, adesivos, gel, armas) ficam menores e mais borradas; a resolução da tela não muda */
 function texSuave(img,max){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,e=Math.min(1,max/Math.max(w,h));if(e>=1)return img;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*e));c.height=Math.max(1,Math.round(h*e));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';x.drawImage(img,0,0,c.width,c.height);return c}
-function subirTex(tex,img,max){const s=grafico==='suave';gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s?texSuave(img,max):img);if(!s)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,s?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of['S','T'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_WRAP_'+k],gl.CLAMP_TO_EDGE)}
+/* WebGL 1 só faz mipmap em textura potência de 2: ajusta o tamanho antes de enviar */
+function texPot(img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,P=n=>2**Math.ceil(Math.log2(n));if(P(w)===w&&P(h)===h)return img;const c=document.createElement('canvas');c.width=P(w);c.height=P(h);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function subirTex(tex,img,max){const s=grafico==='suave';gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s?texSuave(img,max):texPot(img));if(!s)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,s?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of['S','T'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_WRAP_'+k],gl.CLAMP_TO_EDGE)}
 function refazTexFotos(){if(!fig)return;for(const t in fig.armas){const a=fig.armas[t];if(a&&a.img)subirTex(a.tex,a.img,a.max||192)}}
 const _pm=new Float32Array(16),PV=new Float64Array(20);
 /* planos do campo de visão (esq, dir, baixo, cima, perto) para não desenhar o que está fora da tela */
@@ -963,7 +965,7 @@ function pintura(t,s){const k=t+':'+s;if(pinturas[k])return pinturas[k];
 	 let c=c0,mini=false;if(grafico==='suave'){
 	  const max=128,w=c0.width,h=c0.height,esc=Math.min(1,max/Math.max(w,h));
 	  if(esc<1){c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*esc));c.height=Math.max(1,Math.round(h*esc));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';x.drawImage(c0,0,0,c.width,c.height)}mini=true}
-	 const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+	 if(!mini)c=texPot(c);const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
 	 /* Texturas reduzidas usam filtro simples e não geram mipmaps: menos memória e menos custo na GPU. */
 	 if(!mini)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mini?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const q of['S','T'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_WRAP_'+q],gl.CLAMP_TO_EDGE);
 	 return texs[k]=tex}
