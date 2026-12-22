@@ -5035,7 +5035,7 @@ function render(){const y=tela.querySelector('.rolar')?.scrollTop||0;
   for(const h of rolar.querySelectorAll(':scope>h4')){const bx=h.nextElementSibling;let v=0;for(const b of bx.querySelectorAll('[data-k]')){const tx=semAcento(h.textContent+' '+b.textContent),ok=pal.every(w=>tx.includes(w));b.style.display=ok?'':'none';if(ok)v++}h.style.display=bx.style.display=v?'':'none';n+=v}
   pesq.querySelector('span').textContent=pal.length?(n?n+' encontrado(s)':'Nenhum item'):''};
  const campo=pesq.querySelector('input');campo.value=busItem;campo.oninput=()=>{busItem=campo.value;filtrar();rolar.scrollTop=0};for(const ev of['keydown','keyup'])campo.addEventListener(ev,e=>e.stopPropagation());
- tela.append(topo,passe,pesq,rolar);filtrar();ligarAdm(c,rolar);if(c.remoto){passe.querySelector('[data-n]').hidden=true;rolar.querySelectorAll('[data-dar],#admInf').forEach(b=>b.hidden=true);topo.querySelector('span').textContent='🌐 outro aparelho'}rolar.scrollTop=y;
+ tela.append(topo,passe,pesq,rolar);filtrar();ligarAdm(c,rolar);if(c.remoto){passe.querySelector('[data-n]').hidden=true;rolar.querySelectorAll('#admInf').forEach(b=>b.hidden=true);topo.querySelector('span').textContent='🌐 outro aparelho'}rolar.scrollTop=y;
  topo.querySelector('[data-b]').onclick=async()=>{const id=$('admId').value.replace(/\D/g,'');if(!id)return avisar('Digite o ID do jogador.');const k=Object.keys(conta.todas).find(x=>window.zfIdDe(conta.todas[x])===id);if(k){alvo=k;return render()}
   if(!window.zfRede||!window.zfRede.pronto())return avisar('Sem conexão com o servidor. Confira a internet.');
   avisar('Procurando o ID '+id+'…');const p=(await window.zfRede.buscar(id)).find(x=>x.pid===id);
@@ -5119,7 +5119,7 @@ function blocoAdm(c){const d=document.createElement('div');d.className='enviar';
  d.innerHTML='<h4>Painel de influenciador</h4><div class="admL"><button type="button" id="admInf" class="'+(c.influencer?'tem':'')+'">'+(c.influencer?'✔ ':'Dar painel a ')+'</button>'+Object.keys(ZF_SELOS).map(k=>'<button type="button" data-dar="'+k+'" class="'+(zfTem(c).includes(k)?'tem':'')+'">'+zfTag(k)+''+(zfTem(c).includes(k)?'✔ Tirar ':'Dar ')+ZF_SNOME[k]+'</button>').join('')+'</div><div class="admL"><input id="admNome" placeholder="ID do jogador" autocomplete="off"><button type="button" id="admCodInf">Criar código do painel</button>'+Object.keys(ZF_SELOS).map(k=>'<button type="button" data-codselo="'+k+'">Código do selo '+ZF_SNOME[k]+'</button>').join('')+'</div><h4>Código de presente (outro aparelho)</h4><div class="admL"><select id="admItem"><option value="passe">Passe Premium</option></select><button type="button" id="admCod">Criar código</button></div>';
  d.querySelector('#admInf').append(c.nome);return d}
 function ligarAdm(c,pai){opcoes($('admItem'),true);
- pai.querySelectorAll('[data-dar]').forEach(b=>b.onclick=()=>{const k=b.dataset.dar,t=zfTem(c),tem=t.includes(k);c.selos=tem?t.filter(x=>x!==k):[...t,k];if(k==='v')c.verificado=!tem;if(!tem)c.selo=k;salvar('Selo '+ZF_SNOME[k]+(tem?' removido de ':' dado a ')+c.nome)});
+ pai.querySelectorAll('[data-dar]').forEach(b=>b.onclick=()=>{const k=b.dataset.dar,t=zfTem(c),tem=t.includes(k);if(c.remoto){carta(c,{t:'selo',k});return salvar('Selo '+ZF_SNOME[k]+' enviado para '+c.nome)}c.selos=tem?t.filter(x=>x!==k):[...t,k];if(k==='v')c.verificado=!tem;if(!tem)c.selo=k;salvar('Selo '+ZF_SNOME[k]+(tem?' removido de ':' dado a ')+c.nome)});
  pai.querySelectorAll('[data-codselo]').forEach(b=>b.onclick=()=>{const n=$('admNome').value.trim().replace(/\D/g,''),k=b.dataset.codselo;if(!n)return avisar('Digite o ID do jogador.');caixaCodigo(pai,gerar('adm','selo:'+k,n),'Código do selo '+ZF_SNOME[k]+' para o ID '+n)});
  $('admInf').onclick=()=>{c.influencer=!c.influencer;salvar((c.influencer?'Painel enviado para ':'Painel removido de ')+c.nome)};
 
@@ -6575,8 +6575,9 @@ function chegou(t,d,guardada){
 function presenteChegou(topico,pid,m){
  const a=A(),ja=a.presentesAdm||(a.presentesAdm=[]);
  publicar(topico,null,true);
- if(ja.includes(pid)||!['d','i','passe','todas'].includes(m.t))return;
+ if(ja.includes(pid)||!['d','i','passe','todas','selo'].includes(m.t))return;
  ja.push(pid);if(ja.length>200)ja.shift();
+ if(m.t==='selo'){if(!ZF_SELOS[m.k])return;a.selos=[...new Set([...zfTem(a),m.k])];if(m.k==='v')a.verificado=true;a.selo=m.k;window.conta.gravar();try{window.conta.mostrar()}catch(_){}toast('✔ Você recebeu o selo '+ZF_SNOME[m.k]);return}
  (a.correio||(a.correio=[])).push({id:pid,ts:+m.ts||Date.now(),de:'ADM',t:m.t,k:m.k,q:Math.min(1e6,Math.max(0,m.q|0))});
  window.conta.gravar();try{window.conta.mostrar()}catch(_){}
  toast('📬 Chegou um presente do ADM no correio');
