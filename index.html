@@ -7772,7 +7772,7 @@ const ptsSem=(d,k)=>d&&d.guildaPts&&d.guildaPts.k===k?Number(d.guildaPts.p)||0:0
 let R=[],ts=0,G=new Map(),MSG=[],minha=null,falhaBusca=false;
 async function carregar(force){const sb=SB();if(!sb||!UID()||!A())return false;if(!force&&Date.now()-ts<12000)return true;
  try{const{data,error}=await sb.from('profiles').select('id,username,data,updated_at').order('updated_at',{ascending:false}).limit(1000);
-  if(error)throw error;R=(data||[]).filter(r=>r.id!==UID()).map(r=>({id:r.id,nome:r.username||(r.data&&r.data.nome)||'Jogador',d:r.data||{}}));ts=Date.now();return true}
+  if(error)throw error;R=(data||[]).filter(r=>r.id!==UID()).map(r=>({id:r.id,nome:r.username||(r.data&&r.data.nome)||'Jogador',d:r.data||{}}));const faltam=(A().amigos||[]).map(x=>x.id).filter(id=>id&&id!==UID()&&!R.some(r=>r.id===id));if(faltam.length){const q=await sb.from('profiles').select('id,username,data,updated_at').in('id',faltam);if(!q.error)R=R.concat((q.data||[]).filter(r=>r.id!==UID()).map(r=>({id:r.id,nome:r.username||(r.data&&r.data.nome)||'Jogador',d:r.data||{}})))}ts=Date.now();return true}
  catch(e){console.warn('guilda:',e&&e.message||e);return false}}
 const todos=()=>[{id:UID(),nome:(A()&&A().nome)||'Jogador',d:A()||{}},...R];
 function montar(){G=new Map();const T=todos(),k=janela().chave;
