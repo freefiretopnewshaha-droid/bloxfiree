@@ -7809,7 +7809,7 @@ function mensagens(){const a=A();if(!a)return[];const out=[],now=Date.now(),resp
    if(donosRows.some(d=>['guildaAceitos','guildaRecusados'].some(l=>(d.d[l]||[]).some(e=>e&&e.u===r.id&&e.g===x.gid&&e.ts===p.ts))))continue;
    out.push({id:'gp'+r.id+'_'+p.ts,virtual:true,t:'gp',ts:p.ts,de:r.nome,u:r.id,pts:p.ts,gid:x.gid,gnome:x.nome,emb:x.emb})}}
  return out}
-async function atualizar(force){if(!A()||!UID())return;if(!(await carregar(force)))return;montar();sincronizar();MSG=mensagens();desenhar()}
+async function atualizar(force){if(!A())return;await carregar(force);montar();sincronizar();MSG=mensagens();desenhar()}
 window.__guildaMsgs=()=>MSG;
 window.__guildaInfo=m=>m.t==='gc'?{img:embImg(m.emb),ic:'🛡️',tit:'Convite de guilda',txt:'Você foi convidado por '+m.de+' para entrar na guilda '+m.gnome}
  :{img:embImg(m.emb),ic:'🛡️',tit:'Pedido para entrar na guilda',txt:m.de+' pediu para entrar na guilda '+m.gnome+'. Aceitar o pedido?'};
@@ -7835,7 +7835,7 @@ async function criar(nome,emb){const a=A();if(!a)return;nome=String(nome||'').tr
  if(nome.length<3||nome.length>16)return avisarG('O nome precisa ter de 3 a 16 letras.');
  if(!/^[\p{L}\p{N} ._\-]+$/u.test(nome))return avisarG('Use só letras, números, espaço, ponto, _ ou -.');
  if(!EMB[emb])return avisarG('Escolha uma foto para a guilda.');
- await carregar(true);montar();
+ if(!UID())return avisarG('Entre na sua conta para criar a guilda.');if(!(await carregar(true)))return avisarG('Sem conexão com a nuvem. Tente de novo.');montar();
  if([...G.values()].some(x=>x.nome.toLowerCase()===nome.toLowerCase()))return avisarG('Já existe uma guilda com esse nome.');
  const f=falta();if(f.d||f.m)return avisarG('Faltam '+(f.d?'💎 '+num(f.d):'')+(f.d&&f.m?' e ':'')+(f.m?'🪙 '+num(f.m):'')+' para criar a guilda.');
  a.diamantes-=CUSTO_D;a.moedas-=CUSTO_M;a.guildaCriada={gid:UID(),nome,emb,ts:Date.now(),donos:[],expulsos:[]};a.guilda={gid:UID(),ts:Date.now()};delete a.guildaPedido;
