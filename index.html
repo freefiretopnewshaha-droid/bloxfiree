@@ -7849,6 +7849,7 @@ async function promover(id,sobe){const a=A(),x=minha;if(!a||!x||x.gid!==UID())re
  try{conta.gravar()}catch(_){}flush();await atualizar(true)}
 async function expulsar(id){const a=A(),x=minha;if(!a||!x||x.gid!==UID()||id===UID())return;const c=a.guildaCriada;c.donos=(c.donos||[]).filter(i=>i!==id);(c.expulsos||(c.expulsos=[])).push(id);aparar(c.expulsos,100);
  try{conta.gravar()}catch(_){}flush();modal=null;avisarG('Jogador removido da guilda.');await atualizar(true)}
+const pessoa=id=>{const r=todos().find(x=>x.id===id);if(r)return r;const f=((window.zonaGrupo&&window.zonaGrupo.amigos)?window.zonaGrupo.amigos():[]).find(x=>x.id===id);return f?{id:f.id,nome:f.nome||'Jogador',d:{pid:f.pid||''}}:null};
 async function convidar(r){const a=A(),x=minha;if(!a||!x||!souDono(x))return avisarG('Só os donos podem convidar.');
  if(x.membros.length>=MAXM)return avisarG('A guilda está cheia.');if(guildaDe(r.id))return avisarG(r.nome+' já está em uma guilda.');
  if(x.expulsos.includes(r.id)){if(x.gid!==UID())return avisarG('Esse jogador foi removido. Só o criador pode convidar de novo.');a.guildaCriada.expulsos=x.expulsos.filter(i=>i!==r.id)}
@@ -7922,7 +7923,7 @@ function modalHtml(){if(!modal)return'';const a=A()||{};let t='',c='',r='';
  else if(modal.t==='excluir'){t='NOTIFICAÇÃO';c='<p style="text-align:center;font-size:14px">Excluir a guilda? Todos os membros saem e o que você gastou para criar não volta.</p>';r='<button class="verm" data-ok-excluir>EXCLUIR</button><button class="cinza" data-fecha-modal>CANCELAR</button>'}
  else if(modal.t==='expulsar'){const m=minha&&minha.membros.find(x=>x.id===modal.id);t='NOTIFICAÇÃO';c='<p style="text-align:center;font-size:14px">Remover <b>'+esc(m?m.nome:'')+'</b> da guilda?</p>';r='<button class="verm" data-ok-expulsar>REMOVER</button><button class="cinza" data-fecha-modal>CANCELAR</button>'}
  else if(modal.t==='convidar'){t='CONVIDAR PARA A GUILDA';let lis=[];
-  if(tabConv==='amigos'){const ids=(a.amigos||[]).map(x=>x.id);lis=todos().filter(r=>r.id!==UID()&&ids.includes(r.id))}
+  if(tabConv==='amigos'){const ids=[...new Set([...(a.amigos||[]),...(((window.zonaGrupo&&window.zonaGrupo.amigos)?window.zonaGrupo.amigos():[])||[])].map(x=>x.id))];lis=ids.filter(id=>id&&id!==UID()).map(pessoa).filter(Boolean)}
   else{const achados=window.__zfAcha(buscaConv,R.map(r=>({id:r.id,nome:r.nome,pid:r.d.pid||''})));lis=achados.map(x=>R.find(r=>r.id===x.id))}
   const item=r=>{const gx=guildaDe(r.id),ja=convidado(r.id);return'<div class="pess"><b>'+esc(r.nome)+'</b><small>'+(r.d.pid?'ID '+esc(r.d.pid):'')+'</small>'+(gx?'<button disabled>JÁ ESTÁ EM GUILDA</button>':ja?'<button disabled>CONVIDADO ✔</button>':'<button data-conv="'+esc(r.id)+'">CONVIDAR</button>')+'</div>'};
   c='<div class="tabs2"><button data-tc="amigos" class="'+(tabConv==='amigos'?'on':'')+'">AMIGOS</button><button data-tc="id" class="'+(tabConv==='id'?'on':'')+'">POR ID</button></div>'
@@ -7957,7 +7958,7 @@ tela.addEventListener('click',async e=>{const b=e.target.closest('button,[data-f
  if('convidar'in d){tabConv='amigos';buscaConv='';modal={t:'convidar'};await atualizar(true);render();return}
  if(d.tc){tabConv=d.tc;render();return}
  if('bc'in d){const i=tela.querySelector('.buscaC');buscaConv=i?i.value:buscaConv;falhaBusca=!(await carregar(true));await atualizar(true);render();return}
- if(d.conv){const r=todos().find(x=>x.id===d.conv);if(r)await convidar(r);return}
+ if(d.conv){const r=pessoa(d.conv);if(r)await convidar(r);return}
  if('fechaModal'in d){modal=null;render();return}});
 function abrir(v){if(!A())return;aberto=true;if(v)vista=v;tela.hidden=false;bipG(520,.05,.08);render();atualizar(true)}
 function fechar(){aberto=false;tela.hidden=true;modal=null}
