@@ -4295,10 +4295,10 @@ cartao.onclick=e=>e.target.closest('.pat,div span')?patentes():perfil();emblema.
 /* fim de partida: conta para as missões e dá pontos de patente */
 const fimJogo=fim;
 fim=(ganhou,pos)=>{const jaAcabou=estado==='fim';fimJogo(ganhou,pos);if(!atual||jaAcabou)return;fecharTemporada();const csRank=!!(window.__csRanq&&window.__salaPublica);
- const ab=eu.abates||0,pen=!ganhou&&window.__modoBar&&__modoBar.get()==='br'&&(tempo<120||pos>=41),brR=window.__modoBar&&__modoBar.get()==='br',pts=csRank?(ganhou?1:0):brR?(ganhou?60:pen?-20:0)+ab*3:3+ab+(ganhou?12:pos<=10?5:0),moedas=50+ab*10;
+ const ab=eu.abates||0,pen=!ganhou&&window.__modoBar&&__modoBar.get()==='br'&&(tempo<120||pos>=41),brR=window.__modoBar&&__modoBar.get()==='br',pts=csRank?(ganhou?1:0):brR?(ganhou?60:pen?-20:0)+ab*3:0,moedas=50+ab*10;
  atual.partidas=num('partidas')+1;atual.abates=num('abates')+ab;atual.vitorias=num('vitorias')+(ganhou?1:0);
- if(csRank){atual.estrelasCS=Math.max(0,num('estrelasCS')+pts)}else{atual.pontos=Math.max(1000,Math.max(1000,num('pontos'))+pts);if(atual.pontos>=MESTRE&&!(atual.mestres||=[]).includes(tempDe()))atual.mestres.push(tempDe())}
- atual.passeExp=num('passeExp')+40+ab*10+(ganhou?60:0);atual.moedas=num('moedas')+moedas;fecharTemporada();gravar();mostrar();
+ if(csRank){atual.estrelasCS=Math.max(0,num('estrelasCS')+pts)}else if(brR){atual.pontos=Math.max(1000,Math.max(1000,num('pontos'))+pts);if(atual.pontos>=MESTRE&&!(atual.mestres||=[]).includes(tempDe()))atual.mestres.push(tempDe())}
+ atual.passeExp=num('passeExp')+((brR||csRank)?40+ab*10+(ganhou?60:0):5);atual.moedas=num('moedas')+moedas;fecharTemporada();gravar();mostrar();
  $('texto').textContent+=' '+(pts>0?'+':'')+pts+(csRank?' estrela no CS, +':' pontos de patente, +')+moedas+' moedas.';const g=csRank?'':premiosPatente();if(g)$('texto').textContent+=' Prêmio de patente: '+g+'.'};
 
 /* tempo de partida: 1 hora jogando libera a CARAPINA grátis (vai para o correio) */
