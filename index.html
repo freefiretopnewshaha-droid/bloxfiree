@@ -7059,8 +7059,8 @@ SETS.unshift({id:'gelofogo',nome:'VIRA CARTA',sub:'Desert Gelo-Fogo',cor:'#5fd8f
  peca:{k:'arma:gelo:gelofogo',nome:'Parede Gelo-Fogo',img:arteGF(0),tok:2500}});
 SETS.unshift({id:'barbavelho',nome:'VIRA CARTA',sub:'Barbinha do Velho',cor:'#ffd54a',
  skin:{k:'mascara:barbavelho',nome:'Barbinha do Velho',cfg:{mascara:'barbavelho'},crop:[.16,.3,.28],tok:2500}});
-SETS.unshift({id:'saitama-domingo',nome:'VIRA CARTA',sub:'Saitama — CHEGARÁ DOMINGO',cor:'#f4c51d',locked:true,chance:.04,
- skin:{k:'completo:saitama',nome:'Saitama (conjunto completo)',cfg:{completo:'saitama'},tok:0}}); SETS.unshift({id:'saitama-pijama',nome:'VIRA CARTA',sub:'Saitama de Pijama — CHEGARÁ DOMINGO',cor:'#4fdbe8',locked:true,chance:.04,
+SETS.unshift({id:'saitama-domingo',nome:'VIRA CARTA',sub:'Saitama',cor:'#f4c51d',locked:false,chance:.04,
+ skin:{k:'completo:saitama',nome:'Saitama (conjunto completo)',cfg:{completo:'saitama'},tok:0}}); SETS.unshift({id:'saitama-pijama',nome:'VIRA CARTA',sub:'Saitama de Pijama',cor:'#4fdbe8',locked:false,chance:.04,
   skin:{k:'completo:saitamapijama',nome:'Saitama de Pijama (conjunto completo)',cfg:{completo:'saitamapijama'},tok:0}}); let sel=0,ocupado=false;const cartas={};
 const tela=document.createElement('div');tela.id='vira';tela.hidden=true;g.append(tela);
 const btn=document.createElement('button');btn.id='royaleBtn';btn.setAttribute('aria-label','Menu Royale');btn.hidden=false;$('menu').append(btn);
